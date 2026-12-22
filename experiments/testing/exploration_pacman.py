@@ -20,9 +20,9 @@ sys.path.append(parent_directory)
 
 from summary_parameters import print_experiment_summary
 from dueling_network import agent as AGENT, set_seed
-from SARSrnd import UE as UncertaintyEstimator
-from transferBuffer import buffer as TransferBuffer
-from transferCoreEngine import select_teacher, transfer_higher_delta_confidence
+from src.transfer_methods.efontl.SARSrnd import UE as UncertaintyEstimator
+from src.transfer_methods.efontl.transferBuffer import buffer as TransferBuffer
+from src.transfer_methods.efontl.transferCoreEngine import select_teacher, transfer_higher_delta_confidence
 
 # ---------------------------------------------------------------------------
 # Load Configuration

@@ -1,7 +1,7 @@
 import math
 import random
 import numpy as np
-from utils import transpose, scale
+from src.utils import transpose, scale
 
 
 def estimate_surprise(target_agent,batch):

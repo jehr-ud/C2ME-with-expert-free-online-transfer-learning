@@ -18,9 +18,12 @@ sys.path.append(agents_directory)
 
 from summary_parameters import print_experiment_summary
 from dueling_network import agent as AGENT, set_seed
-from SARSrnd import UE as UncertaintyEstimator
-from transferBuffer import buffer as TransferBuffer
-from transferCoreEngine import select_teacher, transfer_higher_delta_confidence
+from src.transfer_methods.efontl.SARSrnd import UE as UncertaintyEstimator
+from src.transfer_methods.efontl.transferBuffer import buffer as TransferBuffer
+from src.transfer_methods.efontl.transferCoreEngine import select_teacher, transfer_higher_delta_confidence
+from src.c2me.coordinator import TransferCoordinator
+from src.transfer_methods.efontl.method import EFOnTLMethod
+from src.transfer_methods.base import TransferContext
 
 # ---------------------------------------------------------------------------
 # Load Configuration
@@ -51,11 +54,15 @@ EP_START_SHARING      = transfer_params["ep_start_sharing"]
 EVALUATION_RANGE      = transfer_params["evaluation_range"]
 BATCH_TRANSFER_SIZE   = transfer_params["batch_transfer_size"]
 RND_MINIBATCH_SIZE    = transfer_params.get("rnd_minibatch_size")
+PROTOCOL_NAME         = transfer_params.get("protocol", "none")  # 'none' (EF-OnTL baseline) | 'c2me'
 RESULTS_CSV = parameters["experiment"]["results_csv"]
 MODELS_DIR  = parameters["experiment"]["models_dir"]
+TRANSFER_LOG_CSV = parameters["experiment"].get("transfer_log_csv")
 
 os.makedirs(os.path.dirname(RESULTS_CSV), exist_ok=True)
 os.makedirs(MODELS_DIR, exist_ok=True)
+if TRANSFER_LOG_CSV:
+    os.makedirs(os.path.dirname(TRANSFER_LOG_CSV), exist_ok=True)
 
 # ---------------------------------------------------------------------------
 # Logging infrastructure
@@ -173,6 +180,11 @@ def run_cartpole_simulation(sim_id, seed, models_dir, param_file):
     # Initialization of the agents
     # -----------------------------------------------------------------------
     agents_data = []
+    coordinator = TransferCoordinator(
+        protocol_name=PROTOCOL_NAME,
+        method=EFOnTLMethod(),
+        log_csv_path=TRANSFER_LOG_CSV,
+    )
 
     for i in range(NUM_AGENTS):
         agent_name = f"author_sim{sim_id}_agent_{i}"
@@ -311,59 +323,36 @@ def run_cartpole_simulation(sim_id, seed, models_dir, param_file):
                 "Reward": ep_reward
             })
 
-        # Step 7: Transfer Event using core engine
+        # Step 7: Transfer Event (EF-OnTL method + C2ME/none protocol)
         if episode % TRANSFER_FREQUENCY == 0 and episode > 0:
-            # Flush any pending target-network count before the transfer block
             _stdout_interceptor.flush_and_log()
-            
-            transfer_header = f"\n[TRANSFER EVENT] Episode {episode}/{NUM_EPISODES}"
+            transfer_header = f"\n[TRANSFER EVENT] Episode {episode}/{NUM_EPISODES} | method=efontl protocol={PROTOCOL_NAME}"
             print(transfer_header)
             _log(transfer_header)
 
-            # Select Teacher using transferCoreEngine.select_teacher
             raw_agents = [d["agent"] for d in agents_data]
             raw_bufs   = [d["buffer"] for d in agents_data]
-
-            teacher_agent = select_teacher(
-                agents=raw_agents,
-                mode=SOURCE_SELECTION_MODE,
-                transfer_buffers=raw_bufs,
+            ctx = TransferContext(
+                env_name=ENV_NAME,
+                episode=episode,
+                seed=seed,
+                transfer_frequency=TRANSFER_FREQUENCY,
                 ep_start_sharing=EP_START_SHARING,
-                evaluation_range=EVALUATION_RANGE
+                evaluation_range=EVALUATION_RANGE,
+                batch_transfer_size=BATCH_TRANSFER_SIZE,
+                source_selection_mode=SOURCE_SELECTION_MODE,
+                extra={"target_estimators": [d["ue"] for d in agents_data]},
             )
-
-            if teacher_agent is not None:
-                # Find teacher data index
-                teacher_idx = [d["agent"] for d in agents_data].index(teacher_agent)
-                teacher_buf = agents_data[teacher_idx]["buffer"]
-                teacher_line = f"  ★ Teacher Selected: Agent {teacher_idx}"
-                print(teacher_line)
-                _log(teacher_line)
-
-                for target_data in agents_data:
-                    if target_data["id"] == teacher_idx:
-                        continue
-
-                    # Apply Transfer using transfer_higher_delta_confidence
-                    num_avail = len(teacher_buf)
-                    if num_avail > 0:
-                        b_size = min(BATCH_TRANSFER_SIZE, num_avail)
-                        transferred = transfer_higher_delta_confidence(
-                            sourceBuffer=teacher_buf,
-                            target_agent=target_data["agent"],
-                            target_estimator=target_data["ue"],
-                            B=b_size
-                        )
-                        xfer_line = f"    ↳ Transferred {transferred} experiences -> Agent {target_data['id']}"
-                        print(xfer_line)
-                        _log(xfer_line)
+            events = coordinator.maybe_transfer(raw_agents, raw_bufs, ctx)
+            if not events:
+                skip_line = f"  ℹ Transfer skipped (episode {episode} < start {EP_START_SHARING} or no teacher/protocol disabled)"
+                print(skip_line)
+                _log(skip_line)
             else:
-                skip_line1 = f"NUM_EPISODES // TRANSFER_FREQUENCY = {NUM_EPISODES // TRANSFER_FREQUENCY}"
-                skip_line2 = f"  ℹ Transfer skipped (episode {episode} < start {EP_START_SHARING} or no teacher)"
-                print(skip_line1)
-                print(skip_line2)
-                _log(skip_line1)
-                _log(skip_line2)
+                for ev in events:
+                    xfer_line = f"    ↳ Transferred {ev.num_transferred} experiences -> Agent {ev.target_index} (teacher={ev.teacher_name})"
+                    print(xfer_line)
+                    _log(xfer_line)
 
         if (episode + 1) % 100 == 0:
             _stdout_interceptor.flush_and_log()

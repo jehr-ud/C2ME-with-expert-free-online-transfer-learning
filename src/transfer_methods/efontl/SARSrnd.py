@@ -7,7 +7,7 @@ except ImportError:
     import pickle
 import os
 
-from utils import mkdir
+from src.utils import mkdir
 
 RND_ENCODER_FILENAME="rnd_encoder_w.pth"
 PRED_NET_FILENAME="pred_network_w.pth"

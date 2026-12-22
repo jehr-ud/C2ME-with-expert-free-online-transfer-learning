@@ -1,8 +1,29 @@
-__pycache__/SARSrnd.cpython-311.pyc
-__pycache__/transferBuffer.cpython-311.pyc
-__pycache__/utils.cpython-311.pyc
+.venv/*
+venv/
+env/
+
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+
+.ipynb_checkpoints/
 tester.ipynb
 readme_generator.py
 
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
 
-__pycache__
+build/
+dist/
+*.egg-info/

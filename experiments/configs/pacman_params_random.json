@@ -31,7 +31,8 @@
         "ep_start_sharing": 600,
         "evaluation_range": 5,
         "batch_transfer_size": 5000,
-        "rnd_minibatch_size": 32
+        "rnd_minibatch_size": 32,
+        "protocol": "none"
     },
     "experiment": {
         "num_simulations": 1,
