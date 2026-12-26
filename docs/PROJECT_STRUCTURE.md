@@ -1,12 +1,11 @@
 # Estructura del proyecto y flujo de reproducción
 
-Este documento explica dónde está cada pieza del estudio. Se separa el **método de transferencia (EF-OnTL)** del **protocolo de comunicación (C2ME)** para poder comparar la evolución (baseline vs. C2ME) sin romper la reproducibilidad.
+Este documento explica dónde está cada pieza del estudio para reproducir el **baseline EF-OnTL original**.
 
-## 0. Separación conceptual
+## 0. Nota
 
-- **EF-OnTL (método, "qué compartir")**: selección de teacher por incertidumbre RND y filtrado delta-confidence. Propuesto originalmente en https://github.com/acastagn/EF-OnTL. Implementación núcleo: `src/transfer_methods/efontl/transferCoreEngine.py`, `SARSrnd.py`, `transferBuffer.py`. No existen shims de transferencia en la raíz; los scripts importan desde `src`.
-- **C2ME (protocolo, "cuándo/cómo compartir")**: capa de comunicación agnóstica al método que coordina el intercambio y registra eventos. Implementación: `src/c2me/` (`protocol.py`, `coordinator.py`).
-- **Comparación**: `transfer.protocol = "none"` reproduce el baseline EF-OnTL; `transfer.protocol = "c2me"` ejecuta EF-OnTL sobre C2ME (misma config/seed, cambia solo el protocolo).
+- **EF-OnTL (método, "qué compartir")**: selección de teacher por incertidumbre RND y filtrado delta-confidence. Propuesto originalmente en https://github.com/acastagn/EF-OnTL. Implementación núcleo: `src/transfer_methods/efontl/transferCoreEngine.py`, `SARSrnd.py`, `transferBuffer.py`. Los scripts importan desde `src`.
+- **C2ME**: código experimental aislado en `src/c2me/` (no participa en el flujo de ejecución EF-OnTL).
 
 ## 1. Mapa rápido
 
@@ -60,7 +59,7 @@ Punto de entrada recomendado:
 
 ```bash
 ./setup_experiments.sh
-./run_experiments.sh all
+./run_experiments_baseline.sh all   # EF-OnTL baseline (sin C2ME)
 ```
 
 Scripts principales:
@@ -85,7 +84,7 @@ experiments/seed42_cart-pole.log
 experiments/exploration_pacman.log
 ```
 
-`run_experiments.sh` sincroniza una copia de los CSVs/logs principales en `results_metrics/` para que los scripts del paper lean siempre la última corrida.
+`run_experiments_baseline.sh` sincroniza una copia de los CSVs/logs en `results_metrics/` para que los scripts del paper lean la corrida.
 
 ## 4. Método de transferencia EF-OnTL/C2ME
 
@@ -129,8 +128,8 @@ results_metrics/comparison_pacman_vs_cart-pole/        # ranking y correlaciones
 Comandos de análisis:
 
 ```bash
-./run_experiments.sh plots
-./run_experiments.sh analysis
+./run_experiments_baseline.sh plots
+./run_experiments_baseline.sh analysis
 ```
 
 ## 6. Decisiones de diseño

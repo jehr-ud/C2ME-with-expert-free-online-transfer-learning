@@ -1,0 +1,75 @@
+flowchart TB
+  subgraph ENV["Entorno (CartPole-v1 / ALE-MsPacman-v5)"]
+    E["Gymnasium env"]
+  end
+
+  subgraph OPS["Agentes operativos (5, sin modificación)"]
+    A0["Agente 0 (operativo)"]
+    A1["Agente 1 (operativo)"]
+    A2["Agente 2 (operativo)"]
+    A3["Agente 3 (operativo)"]
+    A4["Agente 4 (operativo)"]
+    ROLES["Meta-roles por evento: Expert / Novice (atribuidos, no identidad fija)"]
+  end
+
+  subgraph MENTOR["Mentor Agent (agente adicional del protocolo, sin entorno ni política)"]
+    MR["Meta-rol Mentor"]
+    ENC["StructuralEncoder (interfaz común)"]
+    subgraph ENCIMPL["Implementaciones intercambiables"]
+      SNN["SNN (STDP / spike-code)"]
+      HRR["HRR (VSA / convolución circular)"]
+      MLP["MLP (embedding contrastivo)"]
+    end
+    MOF["Memory of Familiarity (corto plazo)"]
+    subgraph CORT["Cortical Memory (largo plazo)"]
+      EPI["Episodic Memory"]
+      ABS["Abstract Knowledge"]
+    end
+    CONS["Política de consolidación"]
+    RET["Algoritmo de recuperación"]
+    ENVOUT["KnowledgeEnvelope (solo lectura)"]
+  end
+
+  subgraph EFONTL["EF-OnTL inmutable"]
+    BUF["transfer_buffers[i] (UE nativa)"]
+    TF["TF: cuándo transferir"]
+    SS["SS: select_teacher (avg_uncertainty)"]
+    TCS["TCS: transfer_higher_delta_confidence"]
+    EXEC["Entrega: learn_from_samples"]
+    UPD["Actualización del receptor"]
+  end
+
+  subgraph ADAPT["Adaptador C2ME-EF-OnTL"]
+    CUR["Curaduría de disponibilidad (cuota + UE nativa)"]
+    TELEM["Telemetría C2ME aislada"]
+  end
+
+  OBS["Observer EF-OnTL (esquemas inmutables)"]
+
+  E --> A0 & A1 & A2 & A3 & A4
+  A0 & A1 & A2 & A3 & A4 --> ROLES
+  ROLES -->|"Expert: experiencia + recompensa"| MR
+  ROLES -->|"Novice: contexto + incertidumbre"| MR
+  MR --> ENC
+  ENC --- SNN & HRR & MLP
+  ENC --> MOF
+  ENC --> CONS
+  CONS --> EPI
+  CONS --> ABS
+  MOF --> RET
+  EPI --> RET
+  ABS --> RET
+  RET --> ENVOUT
+  ENVOUT --> CUR
+  CUR --> BUF
+  BUF --> SS
+  TF --> SS
+  SS --> TCS
+  BUF --> TCS
+  TCS --> EXEC
+  EXEC --> UPD
+  UPD --> A0 & A1 & A2 & A3 & A4
+  CUR --> TELEM
+  RET --> TELEM
+  SS --> OBS
+  TCS --> OBS

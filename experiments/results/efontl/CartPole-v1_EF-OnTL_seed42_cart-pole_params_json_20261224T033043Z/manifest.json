@@ -1,0 +1,17 @@
+{
+  "run_id": "CartPole-v1_EF-OnTL_seed42_cart-pole_params_json_20261224T033043Z",
+  "environment": "CartPole-v1",
+  "method": "EF-OnTL",
+  "seed": 42,
+  "config_name": "cart-pole_params.json",
+  "config_path": "configs/cart-pole_params.json",
+  "git_commit": "7c8658b22976421bef21c8494b114b00eb462bbf",
+  "git_branch": "feature/c2me",
+  "git_dirty": true,
+  "git_diff_hash": "fb380a14035c60e9a7041ce2bb04720691acfb497afe63b612d97a24abba4ede",
+  "start_time": "2026-12-24T03:30:44.064129+00:00",
+  "status": "completed",
+  "results_dir": "/Users/jorge/Documents/work-in-cloud/UD/PhD/C2ME-with-expert-free-online-transfer-learning/experiments/results/efontl/CartPole-v1_EF-OnTL_seed42_cart-pole_params_json_20261224T033043Z",
+  "end_time": "2026-12-24T03:50:40.595993+00:00",
+  "error_message": ""
+}

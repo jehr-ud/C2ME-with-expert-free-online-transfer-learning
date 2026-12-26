@@ -1,0 +1,41 @@
+{
+  "training": {
+    "env_name": "ALE/MsPacman-v5",
+    "num_episodes": 10,
+    "num_agents": 2,
+    "max_episode_steps": 40,
+    "buffer_memory_size": 200
+  },
+  "dqn_agent": {
+    "learning_rate": 1e-05,
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "gamma": 0.999,
+    "batch_size": 32,
+    "replay_buffer_size": 200,
+    "target_update_interval": 1000,
+    "hidden_dim": [
+      128,
+      64
+    ],
+    "exploration_mode": "thompson",
+    "temperature": 1,
+    "warmup_episodes": 2,
+    "train_frequency": 1
+  },
+  "transfer": {
+    "transfer_frequency": 5,
+    "source_selection_mode": "avg_uncertainty",
+    "ep_start_sharing": 5,
+    "evaluation_range": 2,
+    "batch_transfer_size": 30,
+    "rnd_minibatch_size": 32
+  },
+  "experiment": {
+    "num_simulations": 1,
+    "results_csv": "smoke_tmp/results/pacman_smoke.csv",
+    "models_dir": "smoke_tmp/results/pacman_models/"
+  }
+}

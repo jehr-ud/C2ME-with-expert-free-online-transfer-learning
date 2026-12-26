@@ -1,0 +1,61 @@
+/Users/jorge/Documents/work-in-cloud/UD/PhD/C2ME-with-expert-free-online-transfer-learning/agents/dueling_network.py:437: UserWarning: Creating a tensor from a list of numpy.ndarrays is extremely slow. Please consider converting the list to a single numpy.ndarray with numpy.array() before converting to a tensor. (Triggered internally at /Users/runner/work/pytorch/pytorch/torch/csrc/utils/tensor_new.cpp:252.)
+  batch_state = torch.FloatTensor(batch_state).to(self.device)
+===========================================================================
+  EXPERIMENT CONFIGURATION SUMMARY  [smoke_tmp/cartpole_smoke.json]
+===========================================================================
+
+--- DUELING DQN NETWORK PARAMETERS ---
+  Input Layer           : FC(4, 128)
+  Hidden Layer          : FC(128, 64)
+  Advantage Layer       : FC(64, 2)
+  Value Layer           : FC(64, 1)
+  Activation            : ReLU
+  Loss                  : MSE
+  Optimizer             : Adam
+  Learning Rate         : 1e-05
+  Betas                 : [0.9, 0.999]
+  Gamma                 : 0.999
+  Mini Batch Size       : 32
+  Policy Update Step    : Cada 1 timesteps
+  Exploration Mode      : thompson (Temp=1)
+  Replay Buffer Size    : 200
+  Ep. Start Training    : 5 episodes
+
+--- EXPERT-FREE ONLINE TRANSFER LEARNING (EF-OnTL) PARAMETERS ---
+  Number of agents      : 2
+  Transfer Frequency    : Cada 10 episodes
+  Transfer Buffer Cap.  : 200 tuples
+  Source Selection      : avg_uncertainty
+  Filtering Criteria    : Higher Delta Confidence (TCS)
+  Budget (Presupuesto)  : 50 tuples/event
+  Episode Start Transfer: 10 episodes
+  Max Timestep          : 50 timesteps/episode
+  Max Episode           : 25 episodes
+===========================================================================
+
+
+======================================================================
+  RUNNING EF-OnTL algorithm (CartPole-v1)
+  Device: cpu | Agents: 2 | Episodes: 25
+======================================================================
+
+DDQN INITIALISED. Exploration is thompson, uses entropy False lr is 1e-05
+ Update target network every 1000
+DDQN INITIALISED. Exploration is thompson, uses entropy False lr is 1e-05
+ Update target network every 1000
+
+[TRANSFER EVENT] Episode 10/25
+  [UNCERTAINTY] A0=0.251770 | A1=0.223396
+  [UNCERTAINTY] min=A1
+  ★ Teacher Selected: Agent 1
+    ↳ Transferred 200 experiences -> Agent 0
+
+[TRANSFER EVENT] Episode 20/25
+  [UNCERTAINTY] A0=0.185060 | A1=0.205084
+  [UNCERTAINTY] min=A0
+  ★ Teacher Selected: Agent 0
+    ↳ Transferred 200 experiences -> Agent 1
+  [Saved Model] smoke_tmp/results/cartpole_models/sim_0/agent_0.pth
+  [Saved Model] smoke_tmp/results/cartpole_models/sim_0/agent_1.pth
+
+[SUCCESS] experiment completed. Results saved to smoke_tmp/results/cartpole_smoke.csv

@@ -1,0 +1,14 @@
+{
+  "run_id": "CartPole-v1_EF-OnTL_seed42_cartpole_smoke_json_20261222T042448Z",
+  "environment": "CartPole-v1",
+  "method": "EF-OnTL",
+  "seed": 42,
+  "config_name": "cartpole_smoke.json",
+  "config_path": "smoke_tmp/cartpole_smoke.json",
+  "git_commit": "7c8658b22976421bef21c8494b114b00eb462bbf",
+  "start_time": "2026-12-22T04:24:48.311296+00:00",
+  "status": "completed",
+  "results_dir": "/Users/jorge/Documents/work-in-cloud/UD/PhD/C2ME-with-expert-free-online-transfer-learning/experiments/smoke_tmp/results/efontl/CartPole-v1_EF-OnTL_seed42_cartpole_smoke_json_20261222T042448Z",
+  "end_time": "2026-12-22T04:24:49.171302+00:00",
+  "error_message": ""
+}

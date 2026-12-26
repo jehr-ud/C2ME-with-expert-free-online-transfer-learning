@@ -1,0 +1,17 @@
+{
+  "run_id": "ALE_MsPacman-v5_EF-OnTL_seed123_pacman_params_json_20261224T104401Z",
+  "environment": "ALE/MsPacman-v5",
+  "method": "EF-OnTL",
+  "seed": 123,
+  "config_name": "pacman_params.json",
+  "config_path": "configs/pacman_params.json",
+  "git_commit": "7c8658b22976421bef21c8494b114b00eb462bbf",
+  "git_branch": "feature/c2me",
+  "git_dirty": true,
+  "git_diff_hash": "3ce9e810a4c7b634f48b88b9cfc8900e19712db8bb0fd8b1403d7d1ed3f4e50a",
+  "start_time": "2026-12-24T10:44:01.505718+00:00",
+  "status": "completed",
+  "results_dir": "/Users/jorge/Documents/work-in-cloud/UD/PhD/C2ME-with-expert-free-online-transfer-learning/experiments/results/efontl/ALE_MsPacman-v5_EF-OnTL_seed123_pacman_params_json_20261224T104401Z",
+  "end_time": "2026-12-24T12:12:53.175457+00:00",
+  "error_message": ""
+}

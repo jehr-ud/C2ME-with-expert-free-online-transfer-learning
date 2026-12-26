@@ -21,16 +21,14 @@ from dueling_network import agent as AGENT, set_seed
 from src.transfer_methods.efontl.SARSrnd import UE as UncertaintyEstimator
 from src.transfer_methods.efontl.transferBuffer import buffer as TransferBuffer
 from src.transfer_methods.efontl.transferCoreEngine import select_teacher, transfer_higher_delta_confidence
-from src.c2me.coordinator import TransferCoordinator
-from src.transfer_methods.efontl.method import EFOnTLMethod
-from src.transfer_methods.base import TransferContext
+from metrics.observer import EfotlObserver
 
 # ---------------------------------------------------------------------------
 # Load Configuration
 # ---------------------------------------------------------------------------
 
 # Load the JSON configuration file "configs/cart-pole_params.json"
-CONFIG_FILE = "configs/cart-pole_params.json"
+CONFIG_FILE = os.environ.get("EFONTL_CONFIG_FILE", "configs/cart-pole_params.json")  # default: original config
 
 with open(CONFIG_FILE, "r") as f:
     parameters = json.load(f)
@@ -54,15 +52,17 @@ EP_START_SHARING      = transfer_params["ep_start_sharing"]
 EVALUATION_RANGE      = transfer_params["evaluation_range"]
 BATCH_TRANSFER_SIZE   = transfer_params["batch_transfer_size"]
 RND_MINIBATCH_SIZE    = transfer_params.get("rnd_minibatch_size")
-PROTOCOL_NAME         = transfer_params.get("protocol", "none")  # 'none' (EF-OnTL baseline) | 'c2me'
-RESULTS_CSV = parameters["experiment"]["results_csv"]
-MODELS_DIR  = parameters["experiment"]["models_dir"]
-TRANSFER_LOG_CSV = parameters["experiment"].get("transfer_log_csv")
+# Allow automation to isolate outputs per seed (no algorithm/hyperparam effect). Defaults preserve original config.
+_seed_tag = int(os.environ.get("EFONTL_SEED", "42"))
+RESULTS_CSV = os.environ.get("EFONTL_RESULTS_CSV", parameters["experiment"]["results_csv"])
+MODELS_DIR  = os.environ.get("EFONTL_MODELS_DIR", parameters["experiment"]["models_dir"])
+# When running under multi-seed automation, namespace by seed to avoid overwrites.
+if os.environ.get("EFONTL_METRICS_DIR", "").strip():
+    RESULTS_CSV = os.environ.get("EFONTL_RESULTS_CSV") or os.path.join(os.path.dirname(parameters["experiment"]["results_csv"]), f"seed{_seed_tag}", os.path.basename(parameters["experiment"]["results_csv"]))
+    MODELS_DIR  = os.environ.get("EFONTL_MODELS_DIR")  or os.path.join(parameters["experiment"]["models_dir"], f"seed{_seed_tag}")
 
 os.makedirs(os.path.dirname(RESULTS_CSV), exist_ok=True)
 os.makedirs(MODELS_DIR, exist_ok=True)
-if TRANSFER_LOG_CSV:
-    os.makedirs(os.path.dirname(TRANSFER_LOG_CSV), exist_ok=True)
 
 # ---------------------------------------------------------------------------
 # Logging infrastructure
@@ -70,7 +70,7 @@ if TRANSFER_LOG_CSV:
 
 # Log file lives next to this script
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-LOG_FILE    = os.path.join(_SCRIPT_DIR, "seed42_cart-pole.log")
+LOG_FILE    = os.path.join(_SCRIPT_DIR, f"seed{int(os.environ.get('EFONTL_SEED', '42'))}_cart-pole.log")
 
 def _log(text: str):
     """Append *text* to the log file (creates file on first call)."""
@@ -151,11 +151,23 @@ with open(LOG_FILE, "w", encoding="utf-8") as _f:
 # ---------------------------------------------------------------------------
 
 
-def run_cartpole_simulation(sim_id, seed, models_dir, param_file):
+def run_cartpole_simulation(sim_id, seed, models_dir, param_file, observer=None):
     """
     Runs one complete EFo-TL training session for the CartPole-v1 environment.
     CartPole states are already normalized, so no normalization is applied.
     """
+    obs = observer or EfotlObserver(enabled=False)
+    total_env_steps = 0
+    # Start observer early so interruptions/failures are recorded (no-op when disabled; idempotent).
+    obs.start_run(
+        env_name=ENV_NAME,
+        seed=seed,
+        config_name=os.path.basename(param_file),
+        config_path=param_file,
+        config=parameters,
+        num_episodes=NUM_EPISODES,
+        num_agents=NUM_AGENTS,
+    )
 
     set_seed(seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -180,11 +192,6 @@ def run_cartpole_simulation(sim_id, seed, models_dir, param_file):
     # Initialization of the agents
     # -----------------------------------------------------------------------
     agents_data = []
-    coordinator = TransferCoordinator(
-        protocol_name=PROTOCOL_NAME,
-        method=EFOnTLMethod(),
-        log_csv_path=TRANSFER_LOG_CSV,
-    )
 
     for i in range(NUM_AGENTS):
         agent_name = f"author_sim{sim_id}_agent_{i}"
@@ -245,6 +252,7 @@ def run_cartpole_simulation(sim_id, seed, models_dir, param_file):
     all_rows = []
     start_time = time.time()
     train_calls = 0
+    # (observer already started early; total_env_steps initialized there)
 
    # --- Logging / stats accumulators ------------------------------------
     cum_steps_all   = 0          # total env steps across ALL agents (cumulative)
@@ -272,6 +280,7 @@ def run_cartpole_simulation(sim_id, seed, models_dir, param_file):
             ep_reward = 0
             ep_steps  = 0          # steps in this episode (for ep-length tracking)
             ep_truncated = False   # did this episode end by time limit?
+            ep_start_t = time.time()
 
             while not done:
                 # Step 1: Action selection using get_action method
@@ -282,6 +291,7 @@ def run_cartpole_simulation(sim_id, seed, models_dir, param_file):
                 done = terminated or truncated
                 data["total_steps"] += 1
                 ep_steps += 1
+                total_env_steps += 1
 
                 # Detect truncation by time limit
                 if truncated and not terminated:
@@ -323,36 +333,132 @@ def run_cartpole_simulation(sim_id, seed, models_dir, param_file):
                 "Reward": ep_reward
             })
 
-        # Step 7: Transfer Event (EF-OnTL method + C2ME/none protocol)
+            # Passive observer (no algorithm effect): record per-agent episode
+            obs.on_episode_end(
+                env_name=ENV_NAME,
+                seed=seed,
+                episode=episode,
+                agent_id=data["id"],
+                episode_reward=ep_reward,
+                episode_length=ep_steps,
+                environment_steps=total_env_steps,
+                average_uncertainty=transfer_buffer.get_avg_uncertainty(),
+                episode_duration_seconds=round(time.time() - ep_start_t, 6),
+            )
+
+        # Step 7: Transfer Event using core engine
         if episode % TRANSFER_FREQUENCY == 0 and episode > 0:
+            # Flush any pending target-network count before the transfer block
             _stdout_interceptor.flush_and_log()
-            transfer_header = f"\n[TRANSFER EVENT] Episode {episode}/{NUM_EPISODES} | method=efontl protocol={PROTOCOL_NAME}"
+
+            transfer_header = f"\n[TRANSFER EVENT] Episode {episode}/{NUM_EPISODES}"
             print(transfer_header)
             _log(transfer_header)
 
+            # Select Teacher using transferCoreEngine.select_teacher (ORIGINAL CALL/DECISION)
             raw_agents = [d["agent"] for d in agents_data]
             raw_bufs   = [d["buffer"] for d in agents_data]
-            ctx = TransferContext(
-                env_name=ENV_NAME,
-                episode=episode,
-                seed=seed,
-                transfer_frequency=TRANSFER_FREQUENCY,
+
+            teacher_agent = select_teacher(
+                agents=raw_agents,
+                mode=SOURCE_SELECTION_MODE,
+                transfer_buffers=raw_bufs,
                 ep_start_sharing=EP_START_SHARING,
-                evaluation_range=EVALUATION_RANGE,
-                batch_transfer_size=BATCH_TRANSFER_SIZE,
-                source_selection_mode=SOURCE_SELECTION_MODE,
-                extra={"target_estimators": [d["ue"] for d in agents_data]},
+                evaluation_range=EVALUATION_RANGE
             )
-            events = coordinator.maybe_transfer(raw_agents, raw_bufs, ctx)
-            if not events:
-                skip_line = f"  ℹ Transfer skipped (episode {episode} < start {EP_START_SHARING} or no teacher/protocol disabled)"
-                print(skip_line)
-                _log(skip_line)
+
+            # Passive observer: record SS candidates from existing state (no re-selection, no decision change)
+            transfer_event_id = obs.begin_transfer_event(episode)
+            obs.record_source_selection(
+                seed=seed,
+                episode=episode,
+                transfer_event_id=transfer_event_id,
+                agents=raw_agents,
+                transfer_buffers=raw_bufs,
+                teacher_agent=teacher_agent,
+                selection_method=SOURCE_SELECTION_MODE,
+                evaluation_range=EVALUATION_RANGE,
+                rewards_histories=[d["rewards_history"] for d in agents_data],  # eval-only
+            )
+
+            if teacher_agent is not None:
+                # Find teacher data index
+                teacher_idx = [d["agent"] for d in agents_data].index(teacher_agent)
+                teacher_buf = agents_data[teacher_idx]["buffer"]
+                teacher_line = f"  ★ Teacher Selected: Agent {teacher_idx}"
+                print(teacher_line)
+                _log(teacher_line)
+
+                for target_data in agents_data:
+                    if target_data["id"] == teacher_idx:
+                        continue
+
+                    # Apply Transfer using transfer_higher_delta_confidence (ORIGINAL CALL)
+                    num_avail = len(teacher_buf)
+                    if num_avail > 0:
+                        b_size = min(BATCH_TRANSFER_SIZE, num_avail)
+                        t0 = time.time()
+                        transferred = transfer_higher_delta_confidence(
+                            sourceBuffer=teacher_buf,
+                            target_agent=target_data["agent"],
+                            target_estimator=target_data["ue"],
+                            B=b_size
+                        )
+                        transfer_dt = round(time.time() - t0, 6)
+                        xfer_line = f"    ↳ Transferred {transferred} experiences -> Agent {target_data['id']}"
+                        print(xfer_line)
+                        _log(xfer_line)
+
+                        # Passive observer: distinguish available/requested/selected/learned (inferred)
+                        obs.record_transfer_applied(
+                            episode=episode,
+                            transfer_event_id=transfer_event_id,
+                            source_agent=teacher_agent,
+                            source_agent_id=teacher_idx,
+                            destination_agent=target_data["agent"],
+                            destination_agent_id=target_data["id"],
+                            transfer_frequency=TRANSFER_FREQUENCY,
+                            tcs_method="higher_delta_confidence",
+                            available_experiences=num_avail,
+                            requested_experiences=b_size,
+                            returned_candidates=transferred,
+                            transfer_duration_seconds=transfer_dt,
+                            transfer_status="applied",
+                        )
+                    else:
+                        obs.record_transfer_skipped(
+                            episode=episode,
+                            transfer_event_id=transfer_event_id,
+                            source_agent=teacher_agent,
+                            source_agent_id=teacher_idx,
+                            destination_agent=target_data["agent"],
+                            destination_agent_id=target_data["id"],
+                            transfer_frequency=TRANSFER_FREQUENCY,
+                            tcs_method="higher_delta_confidence",
+                            available_experiences=num_avail,
+                            requested_experiences=min(BATCH_TRANSFER_SIZE, num_avail),
+                            transfer_status="skipped_no_available",
+                        )
             else:
-                for ev in events:
-                    xfer_line = f"    ↳ Transferred {ev.num_transferred} experiences -> Agent {ev.target_index} (teacher={ev.teacher_name})"
-                    print(xfer_line)
-                    _log(xfer_line)
+                skip_line1 = f"NUM_EPISODES // TRANSFER_FREQUENCY = {NUM_EPISODES // TRANSFER_FREQUENCY}"
+                skip_line2 = f"  ℹ Transfer skipped (episode {episode} < start {EP_START_SHARING} or no teacher)"
+                print(skip_line1)
+                print(skip_line2)
+                _log(skip_line1)
+                _log(skip_line2)
+                obs.record_transfer_skipped(
+                    episode=episode,
+                    transfer_event_id=transfer_event_id,
+                    source_agent=None,
+                    source_agent_id="",
+                    destination_agent=None,
+                    destination_agent_id="",
+                    transfer_frequency=TRANSFER_FREQUENCY,
+                    tcs_method="higher_delta_confidence",
+                    available_experiences=0,
+                    requested_experiences=0,
+                    transfer_status="skipped_no_teacher",
+                )
 
         if (episode + 1) % 100 == 0:
             _stdout_interceptor.flush_and_log()
@@ -406,24 +512,42 @@ def run_cartpole_simulation(sim_id, seed, models_dir, param_file):
 
     print(f"\n[SUCCESS] experiment completed. Results saved to {RESULTS_CSV}")
 
+    # Passive observer: finalize run record (no algorithm effect)
+    obs.end_run(status="completed", total_environment_steps=total_env_steps)
+
     # Return the per-agent reward history: list of NUM_AGENTS lists
     return agents_data
 
 
 # ---------------------------------------------------------------------------
-# Print Experiment Summary
+# Main
 # ---------------------------------------------------------------------------
-
-print_experiment_summary(CONFIG_FILE, parameters)
-
-
-# ---------------------------------------------------------------------------
-# Run all simulations
-# ---------------------------------------------------------------------------
-
-for sim_id in range(NUM_SIMULATIONS):
-    result = run_cartpole_simulation(sim_id=sim_id, seed=42, models_dir=MODELS_DIR, param_file=CONFIG_FILE)
-
 
 if __name__ == "__main__":
-    pass
+    print_experiment_summary(CONFIG_FILE, parameters)
+
+    # Automation overrides (no algorithm/hyperparam change). Defaults preserve original behavior.
+    seed = int(os.environ.get("EFONTL_SEED", "42"))
+    metrics_base = os.environ.get("EFONTL_METRICS_DIR", "").strip()
+    observer = EfotlObserver(
+        enabled=bool(metrics_base),
+        base_results_dir=metrics_base or None,
+        repo_root=parent_directory,
+    )
+
+    all_rows_all = []
+    try:
+        for sim_id in range(NUM_SIMULATIONS):
+            result = run_cartpole_simulation(
+                sim_id=sim_id, seed=seed, models_dir=MODELS_DIR, param_file=CONFIG_FILE, observer=observer
+            )
+            if result is not None:
+                all_rows_all.extend(result if isinstance(result, list) and (len(result) == 0 or isinstance(result[0], dict)) else [])
+    except BaseException as e:
+        # record failure/interruption without altering algorithm behavior
+        try:
+            status = "interrupted" if isinstance(e, KeyboardInterrupt) else "failed"
+            observer.end_run(status=status, error_message=str(e), total_environment_steps=0)
+        except Exception:
+            pass
+        raise

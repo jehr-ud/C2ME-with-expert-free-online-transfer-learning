@@ -1,0 +1,3 @@
+run_id,environment,method,seed,config_name,config_path,start_time,end_time,status,error_message,git_commit
+r1,CartPole-v1,EF-OnTL,7,cart-pole_params.json,x,2026-01-01,2026-01-01,completed,,abc
+r2,CartPole-v1,EF-OnTL,21,cart-pole_params.json,x,2026-01-01,2026-01-01,failed,boom,abc

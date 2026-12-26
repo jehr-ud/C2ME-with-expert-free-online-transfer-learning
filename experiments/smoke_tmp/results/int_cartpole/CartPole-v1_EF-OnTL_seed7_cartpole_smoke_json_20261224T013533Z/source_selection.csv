@@ -1,0 +1,5 @@
+run_id,seed,episode,transfer_event_id,candidate_agent_id,candidate_agent_name,is_selected_source,source_uncertainty,source_recent_reward,source_rank,number_of_candidates,selection_method
+CartPole-v1_EF-OnTL_seed7_cartpole_smoke_json_20261224T013533Z,7,10,CartPole-v1_EF-OnTL_seed7_cartpole_smoke_json_20261224T013533Z-T0001-ep10,0,0,False,0.2666952828971707,15.8,2,2,avg_uncertainty
+CartPole-v1_EF-OnTL_seed7_cartpole_smoke_json_20261224T013533Z,7,10,CartPole-v1_EF-OnTL_seed7_cartpole_smoke_json_20261224T013533Z-T0001-ep10,1,1,True,0.2518908974900842,20.4,1,2,avg_uncertainty
+CartPole-v1_EF-OnTL_seed7_cartpole_smoke_json_20261224T013533Z,7,20,CartPole-v1_EF-OnTL_seed7_cartpole_smoke_json_20261224T013533Z-T0002-ep20,0,0,False,0.197223691791296,20.4,2,2,avg_uncertainty
+CartPole-v1_EF-OnTL_seed7_cartpole_smoke_json_20261224T013533Z,7,20,CartPole-v1_EF-OnTL_seed7_cartpole_smoke_json_20261224T013533Z-T0002-ep20,1,1,True,0.16304539334028958,22.2,1,2,avg_uncertainty

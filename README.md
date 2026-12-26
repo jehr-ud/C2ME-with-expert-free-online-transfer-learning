@@ -11,10 +11,15 @@ From the repository root:
 
 ```bash
 ./setup_experiments.sh
-./run_experiments.sh all
+
+# Baseline (EF-OnTL original, sin C2ME)
+./run_experiments_baseline.sh all
+
+# Evolución (EF-OnTL + protocolo C2ME)
+./run_experiments_c2me.sh all
 ```
 
-`run_experiments.sh` modes: `all|train|cartpole|pacman|plots|analysis|baseline|help`.
+Modes (ambos scripts): `all|train|cartpole|pacman|plots|analysis|baseline|help`.
 
 ## Project structure
 
@@ -52,7 +57,7 @@ This makes baseline vs. evolution comparable by changing only the protocol field
 
 ## Results
 
-Training writes reward CSVs/logs/models under `experiments/results/`. `run_experiments.sh` syncs the main CSVs/logs into `results_metrics/` for the paper figures/metrics.
+Training writes reward CSVs/logs/models under `experiments/results/<env>/<tag>/`. The runners sync outputs into `results_metrics/<tag>/` (baseline also updates legacy `results_metrics/` paths used by existing analysis scripts).
 
 Fixed seeds: CartPole `42`, MsPacman `7`.
 

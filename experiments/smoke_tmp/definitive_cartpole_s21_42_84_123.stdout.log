@@ -1,0 +1,1148 @@
+[baseline] /Users/jorge/Documents/work-in-cloud/UD/PhD/C2ME-with-expert-free-online-transfer-learning/.venv/bin/python /Users/jorge/Documents/work-in-cloud/UD/PhD/C2ME-with-expert-free-online-transfer-learning/experiments/baseline_runner.py run cartpole --python /Users/jorge/Documents/work-in-cloud/UD/PhD/C2ME-with-expert-free-online-transfer-learning/.venv/bin/python --seeds 21,42,84,123
+/Users/jorge/Documents/work-in-cloud/UD/PhD/C2ME-with-expert-free-online-transfer-learning/experiments/../agents/dueling_network.py:437: UserWarning: Creating a tensor from a list of numpy.ndarrays is extremely slow. Please consider converting the list to a single numpy.ndarray with numpy.array() before converting to a tensor. (Triggered internally at /Users/runner/work/pytorch/pytorch/torch/csrc/utils/tensor_new.cpp:252.)
+  batch_state = torch.FloatTensor(batch_state).to(self.device)
+===========================================================================
+  EXPERIMENT CONFIGURATION SUMMARY  [configs/cart-pole_params.json]
+===========================================================================
+
+--- DUELING DQN NETWORK PARAMETERS ---
+  Input Layer           : FC(4, 128)
+  Hidden Layer          : FC(128, 64)
+  Advantage Layer       : FC(64, 2)
+  Value Layer           : FC(64, 1)
+  Activation            : ReLU
+  Loss                  : MSE
+  Optimizer             : Adam
+  Learning Rate         : 1e-05
+  Betas                 : [0.9, 0.999]
+  Gamma                 : 0.999
+  Mini Batch Size       : 32
+  Policy Update Step    : Cada 1 timesteps
+  Exploration Mode      : thompson (Temp=1)
+  Replay Buffer Size    : 10,000
+  Ep. Start Training    : 100 episodes
+
+--- EXPERT-FREE ONLINE TRANSFER LEARNING (EF-OnTL) PARAMETERS ---
+  Number of agents      : 5
+  Transfer Frequency    : Cada 200 episodes
+  Transfer Buffer Cap.  : 10,000 tuples
+  Source Selection      : avg_uncertainty
+  Filtering Criteria    : Higher Delta Confidence (TCS)
+  Budget (Presupuesto)  : 5000 tuples/event
+  Episode Start Transfer: 600 episodes
+  Max Timestep          : 400 timesteps/episode
+  Max Episode           : 1800 episodes
+===========================================================================
+
+
+======================================================================
+  RUNNING EF-OnTL algorithm (CartPole-v1)
+  Device: cpu | Agents: 5 | Episodes: 1800
+======================================================================
+
+DDQN INITIALISED. Exploration is thompson, uses entropy False lr is 1e-05
+ Update target network every 1000
+DDQN INITIALISED. Exploration is thompson, uses entropy False lr is 1e-05
+ Update target network every 1000
+DDQN INITIALISED. Exploration is thompson, uses entropy False lr is 1e-05
+ Update target network every 1000
+DDQN INITIALISED. Exploration is thompson, uses entropy False lr is 1e-05
+ Update target network every 1000
+DDQN INITIALISED. Exploration is thompson, uses entropy False lr is 1e-05
+ Update target network every 1000
+
+[STATS] episode=    50  elapsed_s=      1.1  cum_steps=      5870
+        mean_ep_len=   23.5  max_ep_len=  129  n_truncated=   0  (block of 250 agent-eps)
+
+Episode 100/1800 | Train Calls: 0 | Elapsed: 2.0s | Recent Avg Reward: 14.60
+
+[STATS] episode=   100  elapsed_s=      2.0  cum_steps=     11539
+        mean_ep_len=   22.7  max_ep_len=   93  n_truncated=   0  (block of 250 agent-eps)
+
+
+[STATS] episode=   150  elapsed_s=      8.0  cum_steps=     17306
+        mean_ep_len=   23.1  max_ep_len=   77  n_truncated=   0  (block of 250 agent-eps)
+
+Episode 200/1800 | Train Calls: 11534 | Elapsed: 14.5s | Recent Avg Reward: 19.60
+
+[STATS] episode=   200  elapsed_s=     14.5  cum_steps=     23073
+        mean_ep_len=   23.1  max_ep_len=   93  n_truncated=   0  (block of 250 agent-eps)
+
+
+[TRANSFER EVENT] Episode 200/1800
+NUM_EPISODES // TRANSFER_FREQUENCY = 9
+  ℹ Transfer skipped (episode 200 < start 600 or no teacher)
+
+[STATS] episode=   250  elapsed_s=     19.8  cum_steps=     28548
+        mean_ep_len=   21.9  max_ep_len=  101  n_truncated=   0  (block of 250 agent-eps)
+
+Episode 300/1800 | Train Calls: 22292 | Elapsed: 24.9s | Recent Avg Reward: 19.20
+
+[STATS] episode=   300  elapsed_s=     24.9  cum_steps=     33831
+        mean_ep_len=   21.1  max_ep_len=   82  n_truncated=   0  (block of 250 agent-eps)
+
+
+[STATS] episode=   350  elapsed_s=     30.2  cum_steps=     38932
+        mean_ep_len=   20.4  max_ep_len=   60  n_truncated=   0  (block of 250 agent-eps)
+
+Episode 400/1800 | Train Calls: 32452 | Elapsed: 35.6s | Recent Avg Reward: 15.20
+
+[STATS] episode=   400  elapsed_s=     35.6  cum_steps=     43991
+        mean_ep_len=   20.2  max_ep_len=   75  n_truncated=   0  (block of 250 agent-eps)
+
+
+[TRANSFER EVENT] Episode 400/1800
+NUM_EPISODES // TRANSFER_FREQUENCY = 9
+  ℹ Transfer skipped (episode 400 < start 600 or no teacher)
+
+[STATS] episode=   450  elapsed_s=     40.9  cum_steps=     48756
+        mean_ep_len=   19.1  max_ep_len=   56  n_truncated=   0  (block of 250 agent-eps)
+
+Episode 500/1800 | Train Calls: 42080 | Elapsed: 46.4s | Recent Avg Reward: 15.60
+
+[STATS] episode=   500  elapsed_s=     46.4  cum_steps=     53619
+        mean_ep_len=   19.5  max_ep_len=   74  n_truncated=   0  (block of 250 agent-eps)
+
+
+[STATS] episode=   550  elapsed_s=     52.8  cum_steps=     58408
+        mean_ep_len=   19.2  max_ep_len=   50  n_truncated=   0  (block of 250 agent-eps)
+
+Episode 600/1800 | Train Calls: 51799 | Elapsed: 59.0s | Recent Avg Reward: 22.00
+
+[STATS] episode=   600  elapsed_s=     59.0  cum_steps=     63338
+        mean_ep_len=   19.7  max_ep_len=   63  n_truncated=   0  (block of 250 agent-eps)
+
+
+[TRANSFER EVENT] Episode 600/1800
+  [UNCERTAINTY] A0=0.014590 | A1=0.014542 | A2=0.014120 | A3=0.018863 | A4=0.016014
+  [UNCERTAINTY] min=A2
+  ★ Teacher Selected: Agent 2
+    ↳ Transferred 10000 experiences -> Agent 0
+    ↳ Transferred 10000 experiences -> Agent 1
+    ↳ Transferred 10000 experiences -> Agent 3
+    ↳ Transferred 10000 experiences -> Agent 4
+
+[STATS] episode=   650  elapsed_s=     66.2  cum_steps=     68469
+        mean_ep_len=   20.5  max_ep_len=   75  n_truncated=   0  (block of 250 agent-eps)
+
+Episode 700/1800 | Train Calls: 62300 | Elapsed: 72.6s | Recent Avg Reward: 22.00
+
+[STATS] episode=   700  elapsed_s=     72.6  cum_steps=     73839
+        mean_ep_len=   21.5  max_ep_len=   62  n_truncated=   0  (block of 250 agent-eps)
+
+
+[STATS] episode=   750  elapsed_s=     79.6  cum_steps=     79714
+        mean_ep_len=   23.5  max_ep_len=  114  n_truncated=   0  (block of 250 agent-eps)
+
+Episode 800/1800 | Train Calls: 75050 | Elapsed: 87.5s | Recent Avg Reward: 35.40
+
+[STATS] episode=   800  elapsed_s=     87.5  cum_steps=     86589
+        mean_ep_len=   27.5  max_ep_len=  113  n_truncated=   0  (block of 250 agent-eps)
+
+
+[TRANSFER EVENT] Episode 800/1800
+  [UNCERTAINTY] A0=0.005039 | A1=0.004565 | A2=0.004183 | A3=0.006239 | A4=0.004751
+  [UNCERTAINTY] min=A2
+  ★ Teacher Selected: Agent 2
+    ↳ Transferred 10000 experiences -> Agent 0
+    ↳ Transferred 10000 experiences -> Agent 1
+    ↳ Transferred 10000 experiences -> Agent 3
+    ↳ Transferred 10000 experiences -> Agent 4
+
+[STATS] episode=   850  elapsed_s=     96.4  cum_steps=     93862
+        mean_ep_len=   29.1  max_ep_len=  105  n_truncated=   0  (block of 250 agent-eps)
+
+Episode 900/1800 | Train Calls: 90302 | Elapsed: 106.0s | Recent Avg Reward: 22.60
+
+[STATS] episode=   900  elapsed_s=    106.0  cum_steps=    101841
+        mean_ep_len=   31.9  max_ep_len=  162  n_truncated=   0  (block of 250 agent-eps)
+
+
+[STATS] episode=   950  elapsed_s=    117.4  cum_steps=    111534
+        mean_ep_len=   38.8  max_ep_len=  129  n_truncated=   0  (block of 250 agent-eps)
+
+Episode 1000/1800 | Train Calls: 109511 | Elapsed: 127.8s | Recent Avg Reward: 50.40
+
+[STATS] episode=  1000  elapsed_s=    127.8  cum_steps=    121050
+        mean_ep_len=   38.1  max_ep_len=  147  n_truncated=   0  (block of 250 agent-eps)
+
+
+[TRANSFER EVENT] Episode 1000/1800
+  [UNCERTAINTY] A0=0.003108 | A1=0.002671 | A2=0.002459 | A3=0.002717 | A4=0.002528
+  [UNCERTAINTY] min=A2
+  ★ Teacher Selected: Agent 2
+    ↳ Transferred 10000 experiences -> Agent 0
+    ↳ Transferred 10000 experiences -> Agent 1
+    ↳ Transferred 10000 experiences -> Agent 3
+    ↳ Transferred 10000 experiences -> Agent 4
+
+[STATS] episode=  1050  elapsed_s=    139.9  cum_steps=    132265
+        mean_ep_len=   44.9  max_ep_len=  189  n_truncated=   0  (block of 250 agent-eps)
+
+Episode 1100/1800 | Train Calls: 133347 | Elapsed: 153.1s | Recent Avg Reward: 67.40
+
+[STATS] episode=  1100  elapsed_s=    153.1  cum_steps=    144886
+        mean_ep_len=   50.5  max_ep_len=  185  n_truncated=   0  (block of 250 agent-eps)
+
+
+[STATS] episode=  1150  elapsed_s=    169.9  cum_steps=    160334
+        mean_ep_len=   61.8  max_ep_len=  229  n_truncated=   0  (block of 250 agent-eps)
+
+Episode 1200/1800 | Train Calls: 169356 | Elapsed: 191.0s | Recent Avg Reward: 100.20
+
+[STATS] episode=  1200  elapsed_s=    191.0  cum_steps=    180895
+        mean_ep_len=   82.2  max_ep_len=  333  n_truncated=   0  (block of 250 agent-eps)
+
+
+[TRANSFER EVENT] Episode 1200/1800
+  [UNCERTAINTY] A0=0.001039 | A1=0.001470 | A2=0.001098 | A3=0.001350 | A4=0.000630
+  [UNCERTAINTY] min=A4
+  ★ Teacher Selected: Agent 4
+    ↳ Transferred 10000 experiences -> Agent 0
+    ↳ Transferred 10000 experiences -> Agent 1
+    ↳ Transferred 10000 experiences -> Agent 2
+    ↳ Transferred 10000 experiences -> Agent 3
+
+[STATS] episode=  1250  elapsed_s=    218.6  cum_steps=    207909
+        mean_ep_len=  108.1  max_ep_len=  500  n_truncated=   1  (block of 250 agent-eps)
+
+Episode 1300/1800 | Train Calls: 236415 | Elapsed: 263.4s | Recent Avg Reward: 153.00
+
+[STATS] episode=  1300  elapsed_s=    263.4  cum_steps=    247954
+        mean_ep_len=  160.2  max_ep_len=  500  n_truncated=   3  (block of 250 agent-eps)
+
+
+[STATS] episode=  1350  elapsed_s=    317.3  cum_steps=    305541
+        mean_ep_len=  230.3  max_ep_len=  500  n_truncated=  19  (block of 250 agent-eps)
+
+Episode 1400/1800 | Train Calls: 352596 | Elapsed: 381.2s | Recent Avg Reward: 300.20
+
+[STATS] episode=  1400  elapsed_s=    381.2  cum_steps=    364135
+        mean_ep_len=  234.4  max_ep_len=  500  n_truncated=  14  (block of 250 agent-eps)
+
+
+[TRANSFER EVENT] Episode 1400/1800
+  [UNCERTAINTY] A0=0.000023 | A1=0.000621 | A2=0.000009 | A3=0.000086 | A4=0.000011
+  [UNCERTAINTY] min=A2
+  ★ Teacher Selected: Agent 2
+    ↳ Transferred 10000 experiences -> Agent 0
+    ↳ Transferred 10000 experiences -> Agent 1
+    ↳ Transferred 10000 experiences -> Agent 3
+    ↳ Transferred 10000 experiences -> Agent 4
+
+[STATS] episode=  1450  elapsed_s=    453.1  cum_steps=    437572
+        mean_ep_len=  293.7  max_ep_len=  500  n_truncated=  20  (block of 250 agent-eps)
+
+Episode 1500/1800 | Train Calls: 503095 | Elapsed: 532.4s | Recent Avg Reward: 384.80
+
+[STATS] episode=  1500  elapsed_s=    532.4  cum_steps=    514634
+        mean_ep_len=  308.2  max_ep_len=  500  n_truncated=  28  (block of 250 agent-eps)
+
+
+[STATS] episode=  1550  elapsed_s=    616.0  cum_steps=    599733
+        mean_ep_len=  340.4  max_ep_len=  500  n_truncated=  64  (block of 250 agent-eps)
+
+Episode 1600/1800 | Train Calls: 690898 | Elapsed: 721.8s | Recent Avg Reward: 300.80
+
+[STATS] episode=  1600  elapsed_s=    721.8  cum_steps=    702437
+        mean_ep_len=  410.8  max_ep_len=  500  n_truncated= 116  (block of 250 agent-eps)
+
+
+[TRANSFER EVENT] Episode 1600/1800
+  [UNCERTAINTY] A0=0.000010 | A1=0.000008 | A2=0.000003 | A3=0.000005 | A4=0.000009
+  [UNCERTAINTY] min=A2
+  ★ Teacher Selected: Agent 2
+    ↳ Transferred 10000 experiences -> Agent 0
+    ↳ Transferred 10000 experiences -> Agent 1
+    ↳ Transferred 10000 experiences -> Agent 3
+    ↳ Transferred 10000 experiences -> Agent 4
+
+[STATS] episode=  1650  elapsed_s=    816.5  cum_steps=    798147
+        mean_ep_len=  382.8  max_ep_len=  500  n_truncated= 124  (block of 250 agent-eps)
+
+Episode 1700/1800 | Train Calls: 892313 | Elapsed: 919.8s | Recent Avg Reward: 487.40
+
+[STATS] episode=  1700  elapsed_s=    919.8  cum_steps=    903852
+        mean_ep_len=  422.8  max_ep_len=  500  n_truncated= 144  (block of 250 agent-eps)
+
+
+[STATS] episode=  1750  elapsed_s=   1023.4  cum_steps=   1005312
+        mean_ep_len=  405.8  max_ep_len=  500  n_truncated= 148  (block of 250 agent-eps)
+
+Episode 1800/1800 | Train Calls: 1112376 | Elapsed: 1141.2s | Recent Avg Reward: 500.00
+
+[STATS] episode=  1800  elapsed_s=   1141.2  cum_steps=   1123915
+        mean_ep_len=  474.4  max_ep_len=  500  n_truncated= 223  (block of 250 agent-eps)
+
+  [Saved Model] results/cartpole/models/seed42/seed21/sim_0/agent_0.pth
+  [Saved Model] results/cartpole/models/seed42/seed21/sim_0/agent_1.pth
+  [Saved Model] results/cartpole/models/seed42/seed21/sim_0/agent_2.pth
+  [Saved Model] results/cartpole/models/seed42/seed21/sim_0/agent_3.pth
+  [Saved Model] results/cartpole/models/seed42/seed21/sim_0/agent_4.pth
+
+[SUCCESS] experiment completed. Results saved to results/cartpole/seed21/seed42_efo_tl_results.csv
+/Users/jorge/Documents/work-in-cloud/UD/PhD/C2ME-with-expert-free-online-transfer-learning/experiments/../agents/dueling_network.py:437: UserWarning: Creating a tensor from a list of numpy.ndarrays is extremely slow. Please consider converting the list to a single numpy.ndarray with numpy.array() before converting to a tensor. (Triggered internally at /Users/runner/work/pytorch/pytorch/torch/csrc/utils/tensor_new.cpp:252.)
+  batch_state = torch.FloatTensor(batch_state).to(self.device)
+===========================================================================
+  EXPERIMENT CONFIGURATION SUMMARY  [configs/cart-pole_params.json]
+===========================================================================
+
+--- DUELING DQN NETWORK PARAMETERS ---
+  Input Layer           : FC(4, 128)
+  Hidden Layer          : FC(128, 64)
+  Advantage Layer       : FC(64, 2)
+  Value Layer           : FC(64, 1)
+  Activation            : ReLU
+  Loss                  : MSE
+  Optimizer             : Adam
+  Learning Rate         : 1e-05
+  Betas                 : [0.9, 0.999]
+  Gamma                 : 0.999
+  Mini Batch Size       : 32
+  Policy Update Step    : Cada 1 timesteps
+  Exploration Mode      : thompson (Temp=1)
+  Replay Buffer Size    : 10,000
+  Ep. Start Training    : 100 episodes
+
+--- EXPERT-FREE ONLINE TRANSFER LEARNING (EF-OnTL) PARAMETERS ---
+  Number of agents      : 5
+  Transfer Frequency    : Cada 200 episodes
+  Transfer Buffer Cap.  : 10,000 tuples
+  Source Selection      : avg_uncertainty
+  Filtering Criteria    : Higher Delta Confidence (TCS)
+  Budget (Presupuesto)  : 5000 tuples/event
+  Episode Start Transfer: 600 episodes
+  Max Timestep          : 400 timesteps/episode
+  Max Episode           : 1800 episodes
+===========================================================================
+
+
+======================================================================
+  RUNNING EF-OnTL algorithm (CartPole-v1)
+  Device: cpu | Agents: 5 | Episodes: 1800
+======================================================================
+
+DDQN INITIALISED. Exploration is thompson, uses entropy False lr is 1e-05
+ Update target network every 1000
+DDQN INITIALISED. Exploration is thompson, uses entropy False lr is 1e-05
+ Update target network every 1000
+DDQN INITIALISED. Exploration is thompson, uses entropy False lr is 1e-05
+ Update target network every 1000
+DDQN INITIALISED. Exploration is thompson, uses entropy False lr is 1e-05
+ Update target network every 1000
+DDQN INITIALISED. Exploration is thompson, uses entropy False lr is 1e-05
+ Update target network every 1000
+
+[STATS] episode=    50  elapsed_s=      1.0  cum_steps=      5185
+        mean_ep_len=   20.7  max_ep_len=   70  n_truncated=   0  (block of 250 agent-eps)
+
+Episode 100/1800 | Train Calls: 0 | Elapsed: 3.2s | Recent Avg Reward: 17.00
+
+[STATS] episode=   100  elapsed_s=      3.2  cum_steps=     10219
+        mean_ep_len=   20.1  max_ep_len=   74  n_truncated=   0  (block of 250 agent-eps)
+
+
+[STATS] episode=   150  elapsed_s=     10.1  cum_steps=     15647
+        mean_ep_len=   21.7  max_ep_len=  137  n_truncated=   0  (block of 250 agent-eps)
+
+Episode 200/1800 | Train Calls: 10718 | Elapsed: 16.1s | Recent Avg Reward: 17.60
+
+[STATS] episode=   200  elapsed_s=     16.1  cum_steps=     20937
+        mean_ep_len=   21.2  max_ep_len=   58  n_truncated=   0  (block of 250 agent-eps)
+
+
+[TRANSFER EVENT] Episode 200/1800
+NUM_EPISODES // TRANSFER_FREQUENCY = 9
+  ℹ Transfer skipped (episode 200 < start 600 or no teacher)
+
+[STATS] episode=   250  elapsed_s=     21.5  cum_steps=     26477
+        mean_ep_len=   22.2  max_ep_len=   88  n_truncated=   0  (block of 250 agent-eps)
+
+Episode 300/1800 | Train Calls: 21492 | Elapsed: 27.1s | Recent Avg Reward: 15.20
+
+[STATS] episode=   300  elapsed_s=     27.1  cum_steps=     31711
+        mean_ep_len=   20.9  max_ep_len=   67  n_truncated=   0  (block of 250 agent-eps)
+
+
+[STATS] episode=   350  elapsed_s=     32.8  cum_steps=     36775
+        mean_ep_len=   20.3  max_ep_len=   68  n_truncated=   0  (block of 250 agent-eps)
+
+Episode 400/1800 | Train Calls: 31598 | Elapsed: 38.8s | Recent Avg Reward: 23.00
+
+[STATS] episode=   400  elapsed_s=     38.8  cum_steps=     41817
+        mean_ep_len=   20.2  max_ep_len=   77  n_truncated=   0  (block of 250 agent-eps)
+
+
+[TRANSFER EVENT] Episode 400/1800
+NUM_EPISODES // TRANSFER_FREQUENCY = 9
+  ℹ Transfer skipped (episode 400 < start 600 or no teacher)
+
+[STATS] episode=   450  elapsed_s=     44.3  cum_steps=     46484
+        mean_ep_len=   18.7  max_ep_len=   77  n_truncated=   0  (block of 250 agent-eps)
+
+Episode 500/1800 | Train Calls: 40876 | Elapsed: 49.6s | Recent Avg Reward: 15.40
+
+[STATS] episode=   500  elapsed_s=     49.6  cum_steps=     51095
+        mean_ep_len=   18.4  max_ep_len=   48  n_truncated=   0  (block of 250 agent-eps)
+
+
+[STATS] episode=   550  elapsed_s=     55.6  cum_steps=     55938
+        mean_ep_len=   19.4  max_ep_len=   58  n_truncated=   0  (block of 250 agent-eps)
+
+Episode 600/1800 | Train Calls: 50541 | Elapsed: 61.4s | Recent Avg Reward: 17.00
+
+[STATS] episode=   600  elapsed_s=     61.4  cum_steps=     60760
+        mean_ep_len=   19.3  max_ep_len=   83  n_truncated=   0  (block of 250 agent-eps)
+
+
+[TRANSFER EVENT] Episode 600/1800
+  [UNCERTAINTY] A0=0.017308 | A1=0.017834 | A2=0.020956 | A3=0.023364 | A4=0.017143
+  [UNCERTAINTY] min=A4
+  ★ Teacher Selected: Agent 4
+    ↳ Transferred 10000 experiences -> Agent 0
+    ↳ Transferred 10000 experiences -> Agent 1
+    ↳ Transferred 10000 experiences -> Agent 2
+    ↳ Transferred 10000 experiences -> Agent 3
+
+[STATS] episode=   650  elapsed_s=     67.6  cum_steps=     65835
+        mean_ep_len=   20.3  max_ep_len=   60  n_truncated=   0  (block of 250 agent-eps)
+
+Episode 700/1800 | Train Calls: 61505 | Elapsed: 76.8s | Recent Avg Reward: 22.60
+
+[STATS] episode=   700  elapsed_s=     76.8  cum_steps=     71724
+        mean_ep_len=   23.6  max_ep_len=   83  n_truncated=   0  (block of 250 agent-eps)
+
+
+[STATS] episode=   750  elapsed_s=     85.1  cum_steps=     78021
+        mean_ep_len=   25.2  max_ep_len=   96  n_truncated=   0  (block of 250 agent-eps)
+
+Episode 800/1800 | Train Calls: 74130 | Elapsed: 92.9s | Recent Avg Reward: 29.80
+
+[STATS] episode=   800  elapsed_s=     92.9  cum_steps=     84349
+        mean_ep_len=   25.3  max_ep_len=   80  n_truncated=   0  (block of 250 agent-eps)
+
+
+[TRANSFER EVENT] Episode 800/1800
+  [UNCERTAINTY] A0=0.004473 | A1=0.005151 | A2=0.006902 | A3=0.006238 | A4=0.004697
+  [UNCERTAINTY] min=A0
+  ★ Teacher Selected: Agent 0
+    ↳ Transferred 10000 experiences -> Agent 1
+    ↳ Transferred 10000 experiences -> Agent 2
+    ↳ Transferred 10000 experiences -> Agent 3
+    ↳ Transferred 10000 experiences -> Agent 4
+
+[STATS] episode=   850  elapsed_s=    102.2  cum_steps=     91418
+        mean_ep_len=   28.3  max_ep_len=  101  n_truncated=   0  (block of 250 agent-eps)
+
+Episode 900/1800 | Train Calls: 89604 | Elapsed: 111.5s | Recent Avg Reward: 62.00
+
+[STATS] episode=   900  elapsed_s=    111.5  cum_steps=     99823
+        mean_ep_len=   33.6  max_ep_len=  154  n_truncated=   0  (block of 250 agent-eps)
+
+
+[STATS] episode=   950  elapsed_s=    122.5  cum_steps=    109046
+        mean_ep_len=   36.9  max_ep_len=  184  n_truncated=   0  (block of 250 agent-eps)
+
+Episode 1000/1800 | Train Calls: 109854 | Elapsed: 135.1s | Recent Avg Reward: 47.00
+
+[STATS] episode=  1000  elapsed_s=    135.1  cum_steps=    120073
+        mean_ep_len=   44.1  max_ep_len=  165  n_truncated=   0  (block of 250 agent-eps)
+
+
+[TRANSFER EVENT] Episode 1000/1800
+  [UNCERTAINTY] A0=0.002974 | A1=0.002925 | A2=0.003092 | A3=0.004033 | A4=0.002517
+  [UNCERTAINTY] min=A4
+  ★ Teacher Selected: Agent 4
+    ↳ Transferred 10000 experiences -> Agent 0
+    ↳ Transferred 10000 experiences -> Agent 1
+    ↳ Transferred 10000 experiences -> Agent 2
+    ↳ Transferred 10000 experiences -> Agent 3
+
+[STATS] episode=  1050  elapsed_s=    150.1  cum_steps=    132870
+        mean_ep_len=   51.2  max_ep_len=  234  n_truncated=   0  (block of 250 agent-eps)
+
+Episode 1100/1800 | Train Calls: 136874 | Elapsed: 167.0s | Recent Avg Reward: 51.60
+
+[STATS] episode=  1100  elapsed_s=    167.0  cum_steps=    147093
+        mean_ep_len=   56.9  max_ep_len=  232  n_truncated=   0  (block of 250 agent-eps)
+
+
+[STATS] episode=  1150  elapsed_s=    184.6  cum_steps=    163611
+        mean_ep_len=   66.1  max_ep_len=  307  n_truncated=   0  (block of 250 agent-eps)
+
+Episode 1200/1800 | Train Calls: 177576 | Elapsed: 208.7s | Recent Avg Reward: 128.00
+
+[STATS] episode=  1200  elapsed_s=    208.7  cum_steps=    187795
+        mean_ep_len=   96.7  max_ep_len=  342  n_truncated=   0  (block of 250 agent-eps)
+
+
+[TRANSFER EVENT] Episode 1200/1800
+  [UNCERTAINTY] A0=0.001201 | A1=0.000752 | A2=0.001946 | A3=0.003587 | A4=0.002735
+  [UNCERTAINTY] min=A1
+  ★ Teacher Selected: Agent 1
+    ↳ Transferred 10000 experiences -> Agent 0
+    ↳ Transferred 10000 experiences -> Agent 2
+    ↳ Transferred 10000 experiences -> Agent 3
+    ↳ Transferred 10000 experiences -> Agent 4
+
+[STATS] episode=  1250  elapsed_s=    250.1  cum_steps=    228820
+        mean_ep_len=  164.1  max_ep_len=  500  n_truncated=   5  (block of 250 agent-eps)
+
+Episode 1300/1800 | Train Calls: 264397 | Elapsed: 295.2s | Recent Avg Reward: 144.00
+
+[STATS] episode=  1300  elapsed_s=    295.2  cum_steps=    274616
+        mean_ep_len=  183.2  max_ep_len=  500  n_truncated=   2  (block of 250 agent-eps)
+
+
+[STATS] episode=  1350  elapsed_s=    360.4  cum_steps=    337767
+        mean_ep_len=  252.6  max_ep_len=  500  n_truncated=  15  (block of 250 agent-eps)
+
+Episode 1400/1800 | Train Calls: 405876 | Elapsed: 435.3s | Recent Avg Reward: 321.20
+
+[STATS] episode=  1400  elapsed_s=    435.3  cum_steps=    416095
+        mean_ep_len=  313.3  max_ep_len=  500  n_truncated=  21  (block of 250 agent-eps)
+
+
+[TRANSFER EVENT] Episode 1400/1800
+  [UNCERTAINTY] A0=0.000009 | A1=0.000017 | A2=0.000187 | A3=0.000011 | A4=0.000009
+  [UNCERTAINTY] min=A0
+  ★ Teacher Selected: Agent 0
+    ↳ Transferred 10000 experiences -> Agent 1
+    ↳ Transferred 10000 experiences -> Agent 2
+    ↳ Transferred 10000 experiences -> Agent 3
+    ↳ Transferred 10000 experiences -> Agent 4
+
+[STATS] episode=  1450  elapsed_s=    521.5  cum_steps=    500020
+        mean_ep_len=  335.7  max_ep_len=  500  n_truncated=  36  (block of 250 agent-eps)
+
+Episode 1500/1800 | Train Calls: 584924 | Elapsed: 612.8s | Recent Avg Reward: 481.00
+
+[STATS] episode=  1500  elapsed_s=    612.8  cum_steps=    595143
+        mean_ep_len=  380.5  max_ep_len=  500  n_truncated=  86  (block of 250 agent-eps)
+
+
+[STATS] episode=  1550  elapsed_s=    718.5  cum_steps=    704120
+        mean_ep_len=  435.9  max_ep_len=  500  n_truncated= 157  (block of 250 agent-eps)
+
+Episode 1600/1800 | Train Calls: 803234 | Elapsed: 820.9s | Recent Avg Reward: 452.20
+
+[STATS] episode=  1600  elapsed_s=    820.9  cum_steps=    813453
+        mean_ep_len=  437.3  max_ep_len=  500  n_truncated= 167  (block of 250 agent-eps)
+
+
+[TRANSFER EVENT] Episode 1600/1800
+  [UNCERTAINTY] A0=0.000005 | A1=0.000001 | A2=0.000004 | A3=0.000005 | A4=0.000008
+  [UNCERTAINTY] min=A1
+  ★ Teacher Selected: Agent 1
+    ↳ Transferred 10000 experiences -> Agent 0
+    ↳ Transferred 10000 experiences -> Agent 2
+    ↳ Transferred 10000 experiences -> Agent 3
+    ↳ Transferred 10000 experiences -> Agent 4
+
+[STATS] episode=  1650  elapsed_s=    931.0  cum_steps=    929748
+        mean_ep_len=  465.2  max_ep_len=  500  n_truncated= 210  (block of 250 agent-eps)
+
+Episode 1700/1800 | Train Calls: 1009011 | Elapsed: 1020.3s | Recent Avg Reward: 297.80
+
+[STATS] episode=  1700  elapsed_s=   1020.3  cum_steps=   1019230
+        mean_ep_len=  357.9  max_ep_len=  500  n_truncated= 138  (block of 250 agent-eps)
+
+
+[STATS] episode=  1750  elapsed_s=   1102.0  cum_steps=   1102626
+        mean_ep_len=  333.6  max_ep_len=  500  n_truncated= 141  (block of 250 agent-eps)
+
+Episode 1800/1800 | Train Calls: 1193198 | Elapsed: 1195.9s | Recent Avg Reward: 404.00
+
+[STATS] episode=  1800  elapsed_s=   1195.9  cum_steps=   1203417
+        mean_ep_len=  403.2  max_ep_len=  500  n_truncated= 194  (block of 250 agent-eps)
+
+  [Saved Model] results/cartpole/models/seed42/seed42/sim_0/agent_0.pth
+  [Saved Model] results/cartpole/models/seed42/seed42/sim_0/agent_1.pth
+  [Saved Model] results/cartpole/models/seed42/seed42/sim_0/agent_2.pth
+  [Saved Model] results/cartpole/models/seed42/seed42/sim_0/agent_3.pth
+  [Saved Model] results/cartpole/models/seed42/seed42/sim_0/agent_4.pth
+
+[SUCCESS] experiment completed. Results saved to results/cartpole/seed42/seed42_efo_tl_results.csv
+/Users/jorge/Documents/work-in-cloud/UD/PhD/C2ME-with-expert-free-online-transfer-learning/experiments/../agents/dueling_network.py:437: UserWarning: Creating a tensor from a list of numpy.ndarrays is extremely slow. Please consider converting the list to a single numpy.ndarray with numpy.array() before converting to a tensor. (Triggered internally at /Users/runner/work/pytorch/pytorch/torch/csrc/utils/tensor_new.cpp:252.)
+  batch_state = torch.FloatTensor(batch_state).to(self.device)
+===========================================================================
+  EXPERIMENT CONFIGURATION SUMMARY  [configs/cart-pole_params.json]
+===========================================================================
+
+--- DUELING DQN NETWORK PARAMETERS ---
+  Input Layer           : FC(4, 128)
+  Hidden Layer          : FC(128, 64)
+  Advantage Layer       : FC(64, 2)
+  Value Layer           : FC(64, 1)
+  Activation            : ReLU
+  Loss                  : MSE
+  Optimizer             : Adam
+  Learning Rate         : 1e-05
+  Betas                 : [0.9, 0.999]
+  Gamma                 : 0.999
+  Mini Batch Size       : 32
+  Policy Update Step    : Cada 1 timesteps
+  Exploration Mode      : thompson (Temp=1)
+  Replay Buffer Size    : 10,000
+  Ep. Start Training    : 100 episodes
+
+--- EXPERT-FREE ONLINE TRANSFER LEARNING (EF-OnTL) PARAMETERS ---
+  Number of agents      : 5
+  Transfer Frequency    : Cada 200 episodes
+  Transfer Buffer Cap.  : 10,000 tuples
+  Source Selection      : avg_uncertainty
+  Filtering Criteria    : Higher Delta Confidence (TCS)
+  Budget (Presupuesto)  : 5000 tuples/event
+  Episode Start Transfer: 600 episodes
+  Max Timestep          : 400 timesteps/episode
+  Max Episode           : 1800 episodes
+===========================================================================
+
+
+======================================================================
+  RUNNING EF-OnTL algorithm (CartPole-v1)
+  Device: cpu | Agents: 5 | Episodes: 1800
+======================================================================
+
+DDQN INITIALISED. Exploration is thompson, uses entropy False lr is 1e-05
+ Update target network every 1000
+DDQN INITIALISED. Exploration is thompson, uses entropy False lr is 1e-05
+ Update target network every 1000
+DDQN INITIALISED. Exploration is thompson, uses entropy False lr is 1e-05
+ Update target network every 1000
+DDQN INITIALISED. Exploration is thompson, uses entropy False lr is 1e-05
+ Update target network every 1000
+DDQN INITIALISED. Exploration is thompson, uses entropy False lr is 1e-05
+ Update target network every 1000
+
+[STATS] episode=    50  elapsed_s=      1.0  cum_steps=      5440
+        mean_ep_len=   21.8  max_ep_len=   64  n_truncated=   0  (block of 250 agent-eps)
+
+Episode 100/1800 | Train Calls: 0 | Elapsed: 1.9s | Recent Avg Reward: 20.00
+
+[STATS] episode=   100  elapsed_s=      1.9  cum_steps=     10669
+        mean_ep_len=   20.9  max_ep_len=   85  n_truncated=   0  (block of 250 agent-eps)
+
+
+[STATS] episode=   150  elapsed_s=      6.8  cum_steps=     16123
+        mean_ep_len=   21.8  max_ep_len=   62  n_truncated=   0  (block of 250 agent-eps)
+
+Episode 200/1800 | Train Calls: 10949 | Elapsed: 11.8s | Recent Avg Reward: 18.40
+
+[STATS] episode=   200  elapsed_s=     11.8  cum_steps=     21618
+        mean_ep_len=   22.0  max_ep_len=   99  n_truncated=   0  (block of 250 agent-eps)
+
+
+[TRANSFER EVENT] Episode 200/1800
+NUM_EPISODES // TRANSFER_FREQUENCY = 9
+  ℹ Transfer skipped (episode 200 < start 600 or no teacher)
+
+[STATS] episode=   250  elapsed_s=     16.8  cum_steps=     26914
+        mean_ep_len=   21.2  max_ep_len=   59  n_truncated=   0  (block of 250 agent-eps)
+
+Episode 300/1800 | Train Calls: 21758 | Elapsed: 22.3s | Recent Avg Reward: 19.60
+
+[STATS] episode=   300  elapsed_s=     22.3  cum_steps=     32427
+        mean_ep_len=   22.1  max_ep_len=   91  n_truncated=   0  (block of 250 agent-eps)
+
+
+[STATS] episode=   350  elapsed_s=     27.7  cum_steps=     37851
+        mean_ep_len=   21.7  max_ep_len=   88  n_truncated=   0  (block of 250 agent-eps)
+
+Episode 400/1800 | Train Calls: 32217 | Elapsed: 33.0s | Recent Avg Reward: 17.60
+
+[STATS] episode=   400  elapsed_s=     33.0  cum_steps=     42886
+        mean_ep_len=   20.1  max_ep_len=   79  n_truncated=   0  (block of 250 agent-eps)
+
+
+[TRANSFER EVENT] Episode 400/1800
+NUM_EPISODES // TRANSFER_FREQUENCY = 9
+  ℹ Transfer skipped (episode 400 < start 600 or no teacher)
+
+[STATS] episode=   450  elapsed_s=     38.6  cum_steps=     47720
+        mean_ep_len=   19.3  max_ep_len=   57  n_truncated=   0  (block of 250 agent-eps)
+
+Episode 500/1800 | Train Calls: 41798 | Elapsed: 43.9s | Recent Avg Reward: 15.00
+
+[STATS] episode=   500  elapsed_s=     43.9  cum_steps=     52467
+        mean_ep_len=   19.0  max_ep_len=   71  n_truncated=   0  (block of 250 agent-eps)
+
+
+[STATS] episode=   550  elapsed_s=     49.2  cum_steps=     57083
+        mean_ep_len=   18.5  max_ep_len=   57  n_truncated=   0  (block of 250 agent-eps)
+
+Episode 600/1800 | Train Calls: 51144 | Elapsed: 54.6s | Recent Avg Reward: 21.40
+
+[STATS] episode=   600  elapsed_s=     54.6  cum_steps=     61813
+        mean_ep_len=   18.9  max_ep_len=   50  n_truncated=   0  (block of 250 agent-eps)
+
+
+[TRANSFER EVENT] Episode 600/1800
+  [UNCERTAINTY] A0=0.020838 | A1=0.020476 | A2=0.015708 | A3=0.016221 | A4=0.018571
+  [UNCERTAINTY] min=A2
+  ★ Teacher Selected: Agent 2
+    ↳ Transferred 10000 experiences -> Agent 0
+    ↳ Transferred 10000 experiences -> Agent 1
+    ↳ Transferred 10000 experiences -> Agent 3
+    ↳ Transferred 10000 experiences -> Agent 4
+
+[STATS] episode=   650  elapsed_s=     60.3  cum_steps=     66445
+        mean_ep_len=   18.5  max_ep_len=   54  n_truncated=   0  (block of 250 agent-eps)
+
+Episode 700/1800 | Train Calls: 60983 | Elapsed: 66.2s | Recent Avg Reward: 14.40
+
+[STATS] episode=   700  elapsed_s=     66.2  cum_steps=     71652
+        mean_ep_len=   20.8  max_ep_len=   80  n_truncated=   0  (block of 250 agent-eps)
+
+
+[STATS] episode=   750  elapsed_s=     72.5  cum_steps=     77205
+        mean_ep_len=   22.2  max_ep_len=   70  n_truncated=   0  (block of 250 agent-eps)
+
+Episode 800/1800 | Train Calls: 73016 | Elapsed: 79.6s | Recent Avg Reward: 20.40
+
+[STATS] episode=   800  elapsed_s=     79.6  cum_steps=     83685
+        mean_ep_len=   25.9  max_ep_len=   95  n_truncated=   0  (block of 250 agent-eps)
+
+
+[TRANSFER EVENT] Episode 800/1800
+  [UNCERTAINTY] A0=0.006962 | A1=0.006449 | A2=0.005067 | A3=0.004736 | A4=0.005821
+  [UNCERTAINTY] min=A3
+  ★ Teacher Selected: Agent 3
+    ↳ Transferred 10000 experiences -> Agent 0
+    ↳ Transferred 10000 experiences -> Agent 1
+    ↳ Transferred 10000 experiences -> Agent 2
+    ↳ Transferred 10000 experiences -> Agent 4
+
+[STATS] episode=   850  elapsed_s=     87.4  cum_steps=     90695
+        mean_ep_len=   28.0  max_ep_len=  154  n_truncated=   0  (block of 250 agent-eps)
+
+Episode 900/1800 | Train Calls: 87831 | Elapsed: 95.6s | Recent Avg Reward: 31.80
+
+[STATS] episode=   900  elapsed_s=     95.6  cum_steps=     98500
+        mean_ep_len=   31.2  max_ep_len=  126  n_truncated=   0  (block of 250 agent-eps)
+
+
+[STATS] episode=   950  elapsed_s=    105.6  cum_steps=    107891
+        mean_ep_len=   37.6  max_ep_len=  171  n_truncated=   0  (block of 250 agent-eps)
+
+Episode 1000/1800 | Train Calls: 107748 | Elapsed: 116.4s | Recent Avg Reward: 47.00
+
+[STATS] episode=  1000  elapsed_s=    116.4  cum_steps=    118417
+        mean_ep_len=   42.1  max_ep_len=  186  n_truncated=   0  (block of 250 agent-eps)
+
+
+[TRANSFER EVENT] Episode 1000/1800
+  [UNCERTAINTY] A0=0.003574 | A1=0.003396 | A2=0.002345 | A3=0.003161 | A4=0.002857
+  [UNCERTAINTY] min=A2
+  ★ Teacher Selected: Agent 2
+    ↳ Transferred 10000 experiences -> Agent 0
+    ↳ Transferred 10000 experiences -> Agent 1
+    ↳ Transferred 10000 experiences -> Agent 3
+    ↳ Transferred 10000 experiences -> Agent 4
+
+[STATS] episode=  1050  elapsed_s=    128.5  cum_steps=    130128
+        mean_ep_len=   46.8  max_ep_len=  152  n_truncated=   0  (block of 250 agent-eps)
+
+Episode 1100/1800 | Train Calls: 133160 | Elapsed: 142.1s | Recent Avg Reward: 65.60
+
+[STATS] episode=  1100  elapsed_s=    142.1  cum_steps=    143829
+        mean_ep_len=   54.8  max_ep_len=  205  n_truncated=   0  (block of 250 agent-eps)
+
+
+[STATS] episode=  1150  elapsed_s=    156.4  cum_steps=    158232
+        mean_ep_len=   57.6  max_ep_len=  205  n_truncated=   0  (block of 250 agent-eps)
+
+Episode 1200/1800 | Train Calls: 164202 | Elapsed: 172.8s | Recent Avg Reward: 68.20
+
+[STATS] episode=  1200  elapsed_s=    172.8  cum_steps=    174871
+        mean_ep_len=   66.6  max_ep_len=  257  n_truncated=   0  (block of 250 agent-eps)
+
+
+[TRANSFER EVENT] Episode 1200/1800
+  [UNCERTAINTY] A0=0.001599 | A1=0.001345 | A2=0.000983 | A3=0.001568 | A4=0.000752
+  [UNCERTAINTY] min=A4
+  ★ Teacher Selected: Agent 4
+    ↳ Transferred 10000 experiences -> Agent 0
+    ↳ Transferred 10000 experiences -> Agent 1
+    ↳ Transferred 10000 experiences -> Agent 2
+    ↳ Transferred 10000 experiences -> Agent 3
+
+[STATS] episode=  1250  elapsed_s=    195.4  cum_steps=    198024
+        mean_ep_len=   92.6  max_ep_len=  406  n_truncated=   0  (block of 250 agent-eps)
+
+Episode 1300/1800 | Train Calls: 220032 | Elapsed: 226.0s | Recent Avg Reward: 140.60
+
+[STATS] episode=  1300  elapsed_s=    226.0  cum_steps=    230701
+        mean_ep_len=  130.7  max_ep_len=  500  n_truncated=   4  (block of 250 agent-eps)
+
+
+[STATS] episode=  1350  elapsed_s=    264.9  cum_steps=    271718
+        mean_ep_len=  164.1  max_ep_len=  470  n_truncated=   0  (block of 250 agent-eps)
+
+Episode 1400/1800 | Train Calls: 318352 | Elapsed: 318.3s | Recent Avg Reward: 234.40
+
+[STATS] episode=  1400  elapsed_s=    318.3  cum_steps=    329021
+        mean_ep_len=  229.2  max_ep_len=  500  n_truncated=   7  (block of 250 agent-eps)
+
+
+[TRANSFER EVENT] Episode 1400/1800
+  [UNCERTAINTY] A0=0.000039 | A1=0.000386 | A2=0.000099 | A3=0.000014 | A4=0.000182
+  [UNCERTAINTY] min=A3
+  ★ Teacher Selected: Agent 3
+    ↳ Transferred 10000 experiences -> Agent 0
+    ↳ Transferred 10000 experiences -> Agent 1
+    ↳ Transferred 10000 experiences -> Agent 2
+    ↳ Transferred 10000 experiences -> Agent 4
+
+[STATS] episode=  1450  elapsed_s=    375.9  cum_steps=    391448
+        mean_ep_len=  249.7  max_ep_len=  500  n_truncated=  22  (block of 250 agent-eps)
+
+Episode 1500/1800 | Train Calls: 452669 | Elapsed: 443.0s | Recent Avg Reward: 268.40
+
+[STATS] episode=  1500  elapsed_s=    443.0  cum_steps=    463338
+        mean_ep_len=  287.6  max_ep_len=  500  n_truncated=  50  (block of 250 agent-eps)
+
+
+[STATS] episode=  1550  elapsed_s=    509.4  cum_steps=    535250
+        mean_ep_len=  287.6  max_ep_len=  500  n_truncated=  31  (block of 250 agent-eps)
+
+Episode 1600/1800 | Train Calls: 610778 | Elapsed: 591.5s | Recent Avg Reward: 313.60
+
+[STATS] episode=  1600  elapsed_s=    591.5  cum_steps=    621447
+        mean_ep_len=  344.8  max_ep_len=  500  n_truncated=  63  (block of 250 agent-eps)
+
+
+[TRANSFER EVENT] Episode 1600/1800
+  [UNCERTAINTY] A0=0.000008 | A1=0.000009 | A2=0.000008 | A3=0.000006 | A4=0.000007
+  [UNCERTAINTY] min=A3
+  ★ Teacher Selected: Agent 3
+    ↳ Transferred 10000 experiences -> Agent 0
+    ↳ Transferred 10000 experiences -> Agent 1
+    ↳ Transferred 10000 experiences -> Agent 2
+    ↳ Transferred 10000 experiences -> Agent 4
+
+[STATS] episode=  1650  elapsed_s=    677.3  cum_steps=    713468
+        mean_ep_len=  368.1  max_ep_len=  500  n_truncated=  93  (block of 250 agent-eps)
+
+Episode 1700/1800 | Train Calls: 801025 | Elapsed: 768.2s | Recent Avg Reward: 444.20
+
+[STATS] episode=  1700  elapsed_s=    768.2  cum_steps=    811694
+        mean_ep_len=  392.9  max_ep_len=  500  n_truncated= 139  (block of 250 agent-eps)
+
+
+[STATS] episode=  1750  elapsed_s=    863.5  cum_steps=    914226
+        mean_ep_len=  410.1  max_ep_len=  500  n_truncated= 157  (block of 250 agent-eps)
+
+Episode 1800/1800 | Train Calls: 972000 | Elapsed: 927.2s | Recent Avg Reward: 308.20
+
+[STATS] episode=  1800  elapsed_s=    927.2  cum_steps=    982669
+        mean_ep_len=  273.8  max_ep_len=  500  n_truncated=  87  (block of 250 agent-eps)
+
+  [Saved Model] results/cartpole/models/seed42/seed84/sim_0/agent_0.pth
+  [Saved Model] results/cartpole/models/seed42/seed84/sim_0/agent_1.pth
+  [Saved Model] results/cartpole/models/seed42/seed84/sim_0/agent_2.pth
+  [Saved Model] results/cartpole/models/seed42/seed84/sim_0/agent_3.pth
+  [Saved Model] results/cartpole/models/seed42/seed84/sim_0/agent_4.pth
+
+[SUCCESS] experiment completed. Results saved to results/cartpole/seed84/seed42_efo_tl_results.csv
+/Users/jorge/Documents/work-in-cloud/UD/PhD/C2ME-with-expert-free-online-transfer-learning/experiments/../agents/dueling_network.py:437: UserWarning: Creating a tensor from a list of numpy.ndarrays is extremely slow. Please consider converting the list to a single numpy.ndarray with numpy.array() before converting to a tensor. (Triggered internally at /Users/runner/work/pytorch/pytorch/torch/csrc/utils/tensor_new.cpp:252.)
+  batch_state = torch.FloatTensor(batch_state).to(self.device)
+===========================================================================
+  EXPERIMENT CONFIGURATION SUMMARY  [configs/cart-pole_params.json]
+===========================================================================
+
+--- DUELING DQN NETWORK PARAMETERS ---
+  Input Layer           : FC(4, 128)
+  Hidden Layer          : FC(128, 64)
+  Advantage Layer       : FC(64, 2)
+  Value Layer           : FC(64, 1)
+  Activation            : ReLU
+  Loss                  : MSE
+  Optimizer             : Adam
+  Learning Rate         : 1e-05
+  Betas                 : [0.9, 0.999]
+  Gamma                 : 0.999
+  Mini Batch Size       : 32
+  Policy Update Step    : Cada 1 timesteps
+  Exploration Mode      : thompson (Temp=1)
+  Replay Buffer Size    : 10,000
+  Ep. Start Training    : 100 episodes
+
+--- EXPERT-FREE ONLINE TRANSFER LEARNING (EF-OnTL) PARAMETERS ---
+  Number of agents      : 5
+  Transfer Frequency    : Cada 200 episodes
+  Transfer Buffer Cap.  : 10,000 tuples
+  Source Selection      : avg_uncertainty
+  Filtering Criteria    : Higher Delta Confidence (TCS)
+  Budget (Presupuesto)  : 5000 tuples/event
+  Episode Start Transfer: 600 episodes
+  Max Timestep          : 400 timesteps/episode
+  Max Episode           : 1800 episodes
+===========================================================================
+
+
+======================================================================
+  RUNNING EF-OnTL algorithm (CartPole-v1)
+  Device: cpu | Agents: 5 | Episodes: 1800
+======================================================================
+
+DDQN INITIALISED. Exploration is thompson, uses entropy False lr is 1e-05
+ Update target network every 1000
+DDQN INITIALISED. Exploration is thompson, uses entropy False lr is 1e-05
+ Update target network every 1000
+DDQN INITIALISED. Exploration is thompson, uses entropy False lr is 1e-05
+ Update target network every 1000
+DDQN INITIALISED. Exploration is thompson, uses entropy False lr is 1e-05
+ Update target network every 1000
+DDQN INITIALISED. Exploration is thompson, uses entropy False lr is 1e-05
+ Update target network every 1000
+
+[STATS] episode=    50  elapsed_s=      0.9  cum_steps=      5350
+        mean_ep_len=   21.4  max_ep_len=   77  n_truncated=   0  (block of 250 agent-eps)
+
+Episode 100/1800 | Train Calls: 0 | Elapsed: 1.8s | Recent Avg Reward: 17.80
+
+[STATS] episode=   100  elapsed_s=      1.8  cum_steps=     10618
+        mean_ep_len=   21.1  max_ep_len=   57  n_truncated=   0  (block of 250 agent-eps)
+
+
+[STATS] episode=   150  elapsed_s=      6.9  cum_steps=     16011
+        mean_ep_len=   21.6  max_ep_len=   69  n_truncated=   0  (block of 250 agent-eps)
+
+Episode 200/1800 | Train Calls: 10996 | Elapsed: 12.3s | Recent Avg Reward: 35.60
+
+[STATS] episode=   200  elapsed_s=     12.3  cum_steps=     21614
+        mean_ep_len=   22.4  max_ep_len=   91  n_truncated=   0  (block of 250 agent-eps)
+
+
+[TRANSFER EVENT] Episode 200/1800
+NUM_EPISODES // TRANSFER_FREQUENCY = 9
+  ℹ Transfer skipped (episode 200 < start 600 or no teacher)
+
+[STATS] episode=   250  elapsed_s=     17.6  cum_steps=     27030
+        mean_ep_len=   21.7  max_ep_len=   75  n_truncated=   0  (block of 250 agent-eps)
+
+Episode 300/1800 | Train Calls: 21951 | Elapsed: 23.1s | Recent Avg Reward: 18.80
+
+[STATS] episode=   300  elapsed_s=     23.1  cum_steps=     32569
+        mean_ep_len=   22.2  max_ep_len=   73  n_truncated=   0  (block of 250 agent-eps)
+
+
+[STATS] episode=   350  elapsed_s=     28.1  cum_steps=     37475
+        mean_ep_len=   19.6  max_ep_len=   65  n_truncated=   0  (block of 250 agent-eps)
+
+Episode 400/1800 | Train Calls: 31813 | Elapsed: 33.5s | Recent Avg Reward: 15.40
+
+[STATS] episode=   400  elapsed_s=     33.5  cum_steps=     42431
+        mean_ep_len=   19.8  max_ep_len=   72  n_truncated=   0  (block of 250 agent-eps)
+
+
+[TRANSFER EVENT] Episode 400/1800
+NUM_EPISODES // TRANSFER_FREQUENCY = 9
+  ℹ Transfer skipped (episode 400 < start 600 or no teacher)
+
+[STATS] episode=   450  elapsed_s=     38.8  cum_steps=     47023
+        mean_ep_len=   18.4  max_ep_len=   57  n_truncated=   0  (block of 250 agent-eps)
+
+Episode 500/1800 | Train Calls: 41364 | Elapsed: 44.5s | Recent Avg Reward: 21.00
+
+[STATS] episode=   500  elapsed_s=     44.5  cum_steps=     51982
+        mean_ep_len=   19.8  max_ep_len=   63  n_truncated=   0  (block of 250 agent-eps)
+
+
+[STATS] episode=   550  elapsed_s=     49.9  cum_steps=     56536
+        mean_ep_len=   18.2  max_ep_len=   62  n_truncated=   0  (block of 250 agent-eps)
+
+Episode 600/1800 | Train Calls: 50991 | Elapsed: 56.0s | Recent Avg Reward: 14.60
+
+[STATS] episode=   600  elapsed_s=     56.0  cum_steps=     61609
+        mean_ep_len=   20.3  max_ep_len=   74  n_truncated=   0  (block of 250 agent-eps)
+
+
+[TRANSFER EVENT] Episode 600/1800
+  [UNCERTAINTY] A0=0.020739 | A1=0.019883 | A2=0.018403 | A3=0.022161 | A4=0.019204
+  [UNCERTAINTY] min=A2
+  ★ Teacher Selected: Agent 2
+    ↳ Transferred 10000 experiences -> Agent 0
+    ↳ Transferred 10000 experiences -> Agent 1
+    ↳ Transferred 10000 experiences -> Agent 3
+    ↳ Transferred 10000 experiences -> Agent 4
+
+[STATS] episode=   650  elapsed_s=     62.6  cum_steps=     66919
+        mean_ep_len=   21.2  max_ep_len=   62  n_truncated=   0  (block of 250 agent-eps)
+
+Episode 700/1800 | Train Calls: 61919 | Elapsed: 69.4s | Recent Avg Reward: 17.80
+
+[STATS] episode=   700  elapsed_s=     69.4  cum_steps=     72537
+        mean_ep_len=   22.5  max_ep_len=  111  n_truncated=   0  (block of 250 agent-eps)
+
+
+[STATS] episode=   750  elapsed_s=     76.5  cum_steps=     79016
+        mean_ep_len=   25.9  max_ep_len=  107  n_truncated=   0  (block of 250 agent-eps)
+
+Episode 800/1800 | Train Calls: 75392 | Elapsed: 84.0s | Recent Avg Reward: 24.40
+
+[STATS] episode=   800  elapsed_s=     84.0  cum_steps=     86010
+        mean_ep_len=   28.0  max_ep_len=  109  n_truncated=   0  (block of 250 agent-eps)
+
+
+[TRANSFER EVENT] Episode 800/1800
+  [UNCERTAINTY] A0=0.005481 | A1=0.005351 | A2=0.005355 | A3=0.005630 | A4=0.005761
+  [UNCERTAINTY] min=A1
+  ★ Teacher Selected: Agent 1
+    ↳ Transferred 10000 experiences -> Agent 0
+    ↳ Transferred 10000 experiences -> Agent 2
+    ↳ Transferred 10000 experiences -> Agent 3
+    ↳ Transferred 10000 experiences -> Agent 4
+
+[STATS] episode=   850  elapsed_s=     93.2  cum_steps=     94425
+        mean_ep_len=   33.7  max_ep_len=  129  n_truncated=   0  (block of 250 agent-eps)
+
+Episode 900/1800 | Train Calls: 93141 | Elapsed: 102.9s | Recent Avg Reward: 66.00
+
+[STATS] episode=   900  elapsed_s=    102.9  cum_steps=    103759
+        mean_ep_len=   37.3  max_ep_len=  139  n_truncated=   0  (block of 250 agent-eps)
+
+
+[STATS] episode=   950  elapsed_s=    113.2  cum_steps=    113623
+        mean_ep_len=   39.5  max_ep_len=  183  n_truncated=   0  (block of 250 agent-eps)
+
+Episode 1000/1800 | Train Calls: 114564 | Elapsed: 124.9s | Recent Avg Reward: 66.60
+
+[STATS] episode=  1000  elapsed_s=    124.9  cum_steps=    125182
+        mean_ep_len=   46.2  max_ep_len=  131  n_truncated=   0  (block of 250 agent-eps)
+
+
+[TRANSFER EVENT] Episode 1000/1800
+  [UNCERTAINTY] A0=0.002655 | A1=0.002163 | A2=0.003381 | A3=0.002178 | A4=0.002346
+  [UNCERTAINTY] min=A1
+  ★ Teacher Selected: Agent 1
+    ↳ Transferred 10000 experiences -> Agent 0
+    ↳ Transferred 10000 experiences -> Agent 2
+    ↳ Transferred 10000 experiences -> Agent 3
+    ↳ Transferred 10000 experiences -> Agent 4
+
+[STATS] episode=  1050  elapsed_s=    137.9  cum_steps=    137581
+        mean_ep_len=   49.6  max_ep_len=  212  n_truncated=   0  (block of 250 agent-eps)
+
+Episode 1100/1800 | Train Calls: 142046 | Elapsed: 152.8s | Recent Avg Reward: 53.60
+
+[STATS] episode=  1100  elapsed_s=    152.8  cum_steps=    152664
+        mean_ep_len=   60.3  max_ep_len=  235  n_truncated=   0  (block of 250 agent-eps)
+
+
+[STATS] episode=  1150  elapsed_s=    170.9  cum_steps=    171140
+        mean_ep_len=   73.9  max_ep_len=  292  n_truncated=   0  (block of 250 agent-eps)
+
+Episode 1200/1800 | Train Calls: 183600 | Elapsed: 193.5s | Recent Avg Reward: 143.20
+
+[STATS] episode=  1200  elapsed_s=    193.5  cum_steps=    194218
+        mean_ep_len=   92.3  max_ep_len=  404  n_truncated=   0  (block of 250 agent-eps)
+
+
+[TRANSFER EVENT] Episode 1200/1800
+  [UNCERTAINTY] A0=0.000945 | A1=0.000328 | A2=0.001150 | A3=0.000476 | A4=0.000599
+  [UNCERTAINTY] min=A1
+  ★ Teacher Selected: Agent 1
+    ↳ Transferred 10000 experiences -> Agent 0
+    ↳ Transferred 10000 experiences -> Agent 2
+    ↳ Transferred 10000 experiences -> Agent 3
+    ↳ Transferred 10000 experiences -> Agent 4
+
+[STATS] episode=  1250  elapsed_s=    222.0  cum_steps=    223388
+        mean_ep_len=  116.7  max_ep_len=  485  n_truncated=   0  (block of 250 agent-eps)
+
+Episode 1300/1800 | Train Calls: 250970 | Elapsed: 257.9s | Recent Avg Reward: 125.60
+
+[STATS] episode=  1300  elapsed_s=    257.9  cum_steps=    261588
+        mean_ep_len=  152.8  max_ep_len=  500  n_truncated=   3  (block of 250 agent-eps)
+
+
+[STATS] episode=  1350  elapsed_s=    307.7  cum_steps=    314905
+        mean_ep_len=  213.3  max_ep_len=  500  n_truncated=   4  (block of 250 agent-eps)
+
+Episode 1400/1800 | Train Calls: 371233 | Elapsed: 374.8s | Recent Avg Reward: 325.80
+
+[STATS] episode=  1400  elapsed_s=    374.8  cum_steps=    381851
+        mean_ep_len=  267.8  max_ep_len=  500  n_truncated=  12  (block of 250 agent-eps)
+
+
+[TRANSFER EVENT] Episode 1400/1800
+  [UNCERTAINTY] A0=0.000266 | A1=0.000113 | A2=0.000009 | A3=0.000008 | A4=0.000064
+  [UNCERTAINTY] min=A3
+  ★ Teacher Selected: Agent 3
+    ↳ Transferred 10000 experiences -> Agent 0
+    ↳ Transferred 10000 experiences -> Agent 1
+    ↳ Transferred 10000 experiences -> Agent 2
+    ↳ Transferred 10000 experiences -> Agent 4
+
+[STATS] episode=  1450  elapsed_s=    454.2  cum_steps=    459282
+        mean_ep_len=  309.7  max_ep_len=  500  n_truncated=  36  (block of 250 agent-eps)
+
+Episode 1500/1800 | Train Calls: 527816 | Elapsed: 530.3s | Recent Avg Reward: 330.00
+
+[STATS] episode=  1500  elapsed_s=    530.3  cum_steps=    538434
+        mean_ep_len=  316.6  max_ep_len=  500  n_truncated=  60  (block of 250 agent-eps)
+
+
+[STATS] episode=  1550  elapsed_s=    606.1  cum_steps=    617929
+        mean_ep_len=  318.0  max_ep_len=  500  n_truncated=  66  (block of 250 agent-eps)
+
+Episode 1600/1800 | Train Calls: 684302 | Elapsed: 682.8s | Recent Avg Reward: 349.00
+
+[STATS] episode=  1600  elapsed_s=    682.8  cum_steps=    694920
+        mean_ep_len=  308.0  max_ep_len=  500  n_truncated=  71  (block of 250 agent-eps)
+
+
+[TRANSFER EVENT] Episode 1600/1800
+  [UNCERTAINTY] A0=0.000010 | A1=0.000009 | A2=0.000003 | A3=0.000005 | A4=0.000004
+  [UNCERTAINTY] min=A2
+  ★ Teacher Selected: Agent 2
+    ↳ Transferred 10000 experiences -> Agent 0
+    ↳ Transferred 10000 experiences -> Agent 1
+    ↳ Transferred 10000 experiences -> Agent 3
+    ↳ Transferred 10000 experiences -> Agent 4
+
+[STATS] episode=  1650  elapsed_s=    778.7  cum_steps=    791296
+        mean_ep_len=  385.5  max_ep_len=  500  n_truncated= 128  (block of 250 agent-eps)
+
+Episode 1700/1800 | Train Calls: 862340 | Elapsed: 855.3s | Recent Avg Reward: 300.00
+
+[STATS] episode=  1700  elapsed_s=    855.3  cum_steps=    872958
+        mean_ep_len=  326.6  max_ep_len=  500  n_truncated=  94  (block of 250 agent-eps)
+
+
+[STATS] episode=  1750  elapsed_s=    941.6  cum_steps=    966146
+        mean_ep_len=  372.8  max_ep_len=  500  n_truncated= 112  (block of 250 agent-eps)
+
+Episode 1800/1800 | Train Calls: 1065659 | Elapsed: 1044.7s | Recent Avg Reward: 483.40
+
+[STATS] episode=  1800  elapsed_s=   1044.7  cum_steps=   1076277
+        mean_ep_len=  440.5  max_ep_len=  500  n_truncated= 169  (block of 250 agent-eps)
+
+  [Saved Model] results/cartpole/models/seed42/seed123/sim_0/agent_0.pth
+  [Saved Model] results/cartpole/models/seed42/seed123/sim_0/agent_1.pth
+  [Saved Model] results/cartpole/models/seed42/seed123/sim_0/agent_2.pth
+  [Saved Model] results/cartpole/models/seed42/seed123/sim_0/agent_3.pth
+  [Saved Model] results/cartpole/models/seed42/seed123/sim_0/agent_4.pth
+
+[SUCCESS] experiment completed. Results saved to results/cartpole/seed123/seed42_efo_tl_results.csv
+[PLAN] envs=['cartpole'] seeds=[21, 42, 84, 123] total_runs=4 sequential=1
+[RUN] env=cartpole seed=21 config=cart-pole_params.json
+      cmd=/Users/jorge/Documents/work-in-cloud/UD/PhD/C2ME-with-expert-free-online-transfer-learning/.venv/bin/python /Users/jorge/Documents/work-in-cloud/UD/PhD/C2ME-with-expert-free-online-transfer-learning/experiments/run_cartpole.py
+      EFONTL_SEED=21 EFONTL_METRICS_DIR=/Users/jorge/Documents/work-in-cloud/UD/PhD/C2ME-with-expert-free-online-transfer-learning/experiments/results/efontl
+[DONE] env=cartpole seed=21 status=completed rc=0 run_id=CartPole-v1_EF-OnTL_seed21_cart-pole_params_json_20261224T031139Z elapsed=1144.0s
+[RUN] env=cartpole seed=42 config=cart-pole_params.json
+      cmd=/Users/jorge/Documents/work-in-cloud/UD/PhD/C2ME-with-expert-free-online-transfer-learning/.venv/bin/python /Users/jorge/Documents/work-in-cloud/UD/PhD/C2ME-with-expert-free-online-transfer-learning/experiments/run_cartpole.py
+      EFONTL_SEED=42 EFONTL_METRICS_DIR=/Users/jorge/Documents/work-in-cloud/UD/PhD/C2ME-with-expert-free-online-transfer-learning/experiments/results/efontl
+[DONE] env=cartpole seed=42 status=completed rc=0 run_id=CartPole-v1_EF-OnTL_seed42_cart-pole_params_json_20261224T033043Z elapsed=1199.04s
+[RUN] env=cartpole seed=84 config=cart-pole_params.json
+      cmd=/Users/jorge/Documents/work-in-cloud/UD/PhD/C2ME-with-expert-free-online-transfer-learning/.venv/bin/python /Users/jorge/Documents/work-in-cloud/UD/PhD/C2ME-with-expert-free-online-transfer-learning/experiments/run_cartpole.py
+      EFONTL_SEED=84 EFONTL_METRICS_DIR=/Users/jorge/Documents/work-in-cloud/UD/PhD/C2ME-with-expert-free-online-transfer-learning/experiments/results/efontl
+[DONE] env=cartpole seed=84 status=completed rc=0 run_id=CartPole-v1_EF-OnTL_seed84_cart-pole_params_json_20261224T035042Z elapsed=929.61s
+[RUN] env=cartpole seed=123 config=cart-pole_params.json
+      cmd=/Users/jorge/Documents/work-in-cloud/UD/PhD/C2ME-with-expert-free-online-transfer-learning/.venv/bin/python /Users/jorge/Documents/work-in-cloud/UD/PhD/C2ME-with-expert-free-online-transfer-learning/experiments/run_cartpole.py
+      EFONTL_SEED=123 EFONTL_METRICS_DIR=/Users/jorge/Documents/work-in-cloud/UD/PhD/C2ME-with-expert-free-online-transfer-learning/experiments/results/efontl
+[DONE] env=cartpole seed=123 status=completed rc=0 run_id=CartPole-v1_EF-OnTL_seed123_cart-pole_params_json_20261224T040611Z elapsed=1047.12s
+[SUMMARY] completed=4 failed=0 skipped=0 total=4
+Process completed (EF-OnTL baseline).

@@ -1,0 +1,3 @@
+run_id,environment,method,seed,episode,agent_id,episode_reward,episode_length,environment_steps,training_loss,average_uncertainty,episode_duration_seconds,timestamp
+CartPole-v1_EF-OnTL_seed77_cartpole_fail_runtime_json_20261222T045502Z,CartPole-v1,EF-OnTL,77,0,0,21.0,21,21,,0.3350310581071036,0.031064,2026-12-22T04:55:03.596516+00:00
+CartPole-v1_EF-OnTL_seed77_cartpole_fail_runtime_json_20261222T045502Z,CartPole-v1,EF-OnTL,77,0,1,41.0,41,62,,0.2053080481000063,0.030738,2026-12-22T04:55:03.627517+00:00

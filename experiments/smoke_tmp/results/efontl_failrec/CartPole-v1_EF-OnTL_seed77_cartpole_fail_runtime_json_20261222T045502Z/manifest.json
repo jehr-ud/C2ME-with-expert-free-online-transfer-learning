@@ -1,0 +1,17 @@
+{
+  "run_id": "CartPole-v1_EF-OnTL_seed77_cartpole_fail_runtime_json_20261222T045502Z",
+  "environment": "CartPole-v1",
+  "method": "EF-OnTL",
+  "seed": 77,
+  "config_name": "cartpole_fail_runtime.json",
+  "config_path": "smoke_tmp/cartpole_fail_runtime.json",
+  "git_commit": "7c8658b22976421bef21c8494b114b00eb462bbf",
+  "git_branch": "feature/c2me",
+  "git_dirty": true,
+  "git_diff_hash": "7475971b724d94377185a290ebeab836e5eb474522dc0c41906f313e5931bad8",
+  "start_time": "2026-12-22T04:55:02.899805+00:00",
+  "status": "failed",
+  "results_dir": "/Users/jorge/Documents/work-in-cloud/UD/PhD/C2ME-with-expert-free-online-transfer-learning/experiments/smoke_tmp/results/efontl_failrec/CartPole-v1_EF-OnTL_seed77_cartpole_fail_runtime_json_20261222T045502Z",
+  "end_time": "2026-12-22T04:55:03.627666+00:00",
+  "error_message": "integer modulo by zero"
+}

@@ -1,0 +1,17 @@
+{
+  "run_id": "CartPole-v1_EF-OnTL_seed42_cartpole_smoke_json_20261222T043537Z",
+  "environment": "CartPole-v1",
+  "method": "EF-OnTL",
+  "seed": 42,
+  "config_name": "cartpole_smoke.json",
+  "config_path": "smoke_tmp/cartpole_smoke.json",
+  "git_commit": "7c8658b22976421bef21c8494b114b00eb462bbf",
+  "git_branch": "feature/c2me",
+  "git_dirty": true,
+  "git_diff_hash": "c960d25ed057c8f8c8675b735f51daa4cacae9519855f68b16fef421b23aa33b",
+  "start_time": "2026-12-22T04:35:37.911124+00:00",
+  "status": "completed",
+  "results_dir": "smoke_tmp/results/efontl_cartpole2/CartPole-v1_EF-OnTL_seed42_cartpole_smoke_json_20261222T043537Z",
+  "end_time": "2026-12-22T04:35:38.691286+00:00",
+  "error_message": ""
+}

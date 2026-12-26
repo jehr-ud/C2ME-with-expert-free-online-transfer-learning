@@ -1,0 +1,20 @@
+flowchart TD
+  S1["1. Finalización de episodio e del agente operativo i"]
+  S2["2. Evaluación de calidad: R_bar_i(e; w_R) vs theta_R(env, e)"]
+  G{"R_bar >= theta_R?"}
+  S3["No Expert: registrar episodio en traza C2ME sin codificar"]
+  S4["3. Activación del meta-rol Expert para (i, e)"]
+  S5["4. Envío de Experience(i, e) al Mentor Agent"]
+  S6["5. Codificación estructural z = Encoder.encode_struct(context)"]
+  S7["6. Actualización de Memory of Familiarity: n, t_last, f, identidad"]
+  S8{"7. Evaluación de consolidación: f >= theta_F, n >= n_min, q >= theta_R, novedad"}
+  S9["No consolidar: mantener soloMoF + huella episódica diferida"]
+  S10["8a. Almacenamiento episódico en Episodic Memory con z y procedencia"]
+  S11["8b. Crear o actualizar prototipo en Abstract Knowledge"]
+  S12["Persistencia versionada por encoder_id, run_id, episode"]
+
+  S1 --> S2 --> G
+  G -->|"No"| S3
+  G -->|"Sí"| S4 --> S5 --> S6 --> S7 --> S8
+  S8 -->|"No"| S9 --> S12
+  S8 -->|"Sí"| S10 --> S11 --> S12

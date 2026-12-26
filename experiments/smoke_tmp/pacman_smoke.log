@@ -1,0 +1,64 @@
+[LOG STARTED] run_pacman.py — 2026-12-21 23:01:07
+
+===========================================================================
+  EXPERIMENT CONFIGURATION SUMMARY  [smoke_tmp/pacman_smoke.json]
+===========================================================================
+
+--- DUELING DQN NETWORK PARAMETERS ---
+  Input Layer           : FC(128, 128)
+  Hidden Layer          : FC(128, 64)
+  Advantage Layer       : FC(64, 9)
+  Value Layer           : FC(64, 1)
+  Activation            : ReLU
+  Loss                  : MSE
+  Optimizer             : Adam
+  Learning Rate         : 1e-05
+  Betas                 : [0.9, 0.999]
+  Gamma                 : 0.999
+  Mini Batch Size       : 32
+  Policy Update Step    : Cada 1 timesteps
+  Exploration Mode      : thompson (Temp=1)
+  Replay Buffer Size    : 200
+  Ep. Start Training    : 2 episodes
+
+--- EXPERT-FREE ONLINE TRANSFER LEARNING (EF-OnTL) PARAMETERS ---
+  Number of agents      : 2
+  Transfer Frequency    : Cada 5 episodes
+  Transfer Buffer Cap.  : 200 tuples
+  Source Selection      : avg_uncertainty
+  Filtering Criteria    : Higher Delta Confidence (TCS)
+  Budget (Presupuesto)  : 30 tuples/event
+  Episode Start Transfer: 5 episodes
+  Max Timestep          : 40 timesteps/episode
+  Max Episode           : 10 episodes
+===========================================================================
+
+
+======================================================================
+  RUNNING EF-OnTL algorithm (MsPacman-v5)
+  Device: cpu | Agents: 2 | Episodes: 10
+======================================================================
+
+DDQN INITIALISED. Exploration is thompson, uses entropy False lr is 1e-05
+ Update target network every 1000
+DDQN INITIALISED. Exploration is thompson, uses entropy False lr is 1e-05
+ Update target network every 1000
+
+======================================================================
+[SIM 0 START] 2026-12-21 23:01:08 | ENV: ALE/MsPacman-v5 | agents: 2 | episodes: 10
+======================================================================
+
+
+[TRANSFER EVENT] Episode 5/10
+
+[TRANSFER EVENT] Episode 5/10
+  [UNCERTAINTY] A0=0.008214 | A1=0.006172
+  [UNCERTAINTY] min=A1
+  ★ Teacher Selected: Agent 1
+  ★ Teacher Selected: Agent 1
+    ↳ Transferred 200 experiences -> Agent 0
+    ↳ Transferred 200 experiences -> Agent 0
+  [Saved Model] smoke_tmp/results/pacman_models/sim_0/agent_0.pth
+  [Saved Model] smoke_tmp/results/pacman_models/sim_0/agent_1.pth
+
+[SUCCESS] experiment completed. Results saved to smoke_tmp/results/pacman_smoke.csv

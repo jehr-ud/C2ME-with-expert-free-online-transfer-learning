@@ -1,0 +1,22 @@
+sequenceDiagram
+  participant AG as Agentes operativos (5)
+  participant MN as Mentor Agent (C2ME)
+  participant AD as Adaptador C2ME-EF-OnTL
+  participant BF as transfer_buffers
+  participant EF as EF-OnTL (inmutable)
+  participant OB as Observer EF-OnTL
+
+  AG->>MN: Fin de episodio: Experience + senal de calidad (Expert)
+  MN->>MN: encode_struct -> MoF -> consolidacion -> Episodic/Abstract
+  AG->>MN: Incertidumbre alta: situacion + U_bar (Novice)
+  MN->>MN: encode_struct -> MoF -> recuperacion -> KnowledgeEnvelope
+  MN->>AD: CandidateSet + relevancia + procedencia (solo lectura)
+  AD->>BF: Materializar hasta cuota*B candidatos con UE nativa
+  Note over AD,BF: C2ME decide disponibilidad; NO fija teacher, B ni orden delta_conf
+  EF->>EF: TF: episode >= ep_start_sharing y episode % transfer_frequency == 0
+  EF->>BF: SS: select_teacher(mode=avg_uncertainty)
+  EF->>BF: TCS: filter_delta_confidence + top-B por menor delta_conf
+  EF->>AG: Entrega: target.learn_from_samples(payload)
+  AG->>AG: Actualizacion DQN (train / observe)
+  EF->>OB: Registro SS y transferencia (esquema original intacto)
+  AD->>AD: Telemetria C2ME aislada (origin, relevancia, encoder_id)
