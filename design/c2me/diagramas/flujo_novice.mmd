@@ -1,12 +1,12 @@
 flowchart TD
-  N1["1. Detección de incertidumbre: U_bar_i >= theta_U o u(s,a) >= theta_u"]
-  N2["2. Activación del meta-rol Novice para (i, e)"]
-  N3["3. Consulta al Mentor Agent con contexto operativo"]
-  N4["4. Codificación estructural z_q = Encoder.encode_struct(situation)"]
-  N5["5. Consulta de Memory of Familiarity: f_q, n_q, recencia, prior"]
-  N6["6. Búsqueda en Cortical Memory: Episodic + Abstract por similitud"]
-  N7["7. Identificación de experiencias y conocimiento relevante (ranking + razones)"]
-  N8["8. Entrega de CandidateSet / KnowledgeEnvelope al adaptador (NO a learn_from_samples)"]
-  N9["EF-OnTL conserva TF, SS, TCS, ejecución y actualización"]
+  N1["1. Deteccion de novedad contextual U_C2ME_i >= theta_U (independiente de UE de EF-OnTL)"]
+  N2["2. Activacion meta-rol Novice"]
+  N3["3. Consulta al Mentor Agent"]
+  N4["4. Codificacion estructural z_q"]
+  N5["5. Consulta de Memory of Familiarity"]
+  N6["6. Busqueda en Cortical Memory (Episodic + Abstract)"]
+  N7["7. Identificacion de experiencias y conocimiento relevante"]
+  N8["8. Entrega de CandidateSet al adaptador (NO learn_from_samples)"]
+  N9["EF-OnTL conserva TF, SS, TCS, ejecucion y actualizacion"]
 
   N1 --> N2 --> N3 --> N4 --> N5 --> N6 --> N7 --> N8 --> N9

@@ -15,7 +15,7 @@ Referencia empírica inmutable: `analysis/baseline_efontl/` (10 ejecuciones EF-O
 | Selectividad de SS | Rango de incertidumbre = `1` en `60/60` eventos aplicados | C2ME no debe sustituir SS: la decisión de `select_teacher` permanece intacta; C2ME actúa sobre **qué conocimiento está disponible**. |
 | Transferencia | 8 chequeos/run, 2 omitidos (eps 200/400), 6 aplicados × 4 destinos = 24 aplicaciones, `120000` experiencias inferidas/run | El volumen de contenido es un posible confounder: se exige control de volumen (ver §11). |
 | Cuantiles de recompensa por episodio | CartPole `Q50=34`, `Q75=176`, `Q90=496` (techo 500); MsPacman `Q50=300`, `Q75=470`, `Q90=730` | Umbral de Expert relativo a la cohorte, con piso absoluto por entorno (§3.3). |
-| Cuantiles de `average_uncertainty` | CartPole `Q25=1.44e-4`, `Q50=3.76e-3`, `Q75=4.79e-2`, `Q90=9.38e-2`; MsPacman `Q25=3.47e-3`, `Q50=3.66e-3`, `Q75=3.98e-3`, `Q90=4.79e-3` | Umbral de Novice **siempre relativo por cohorte**: un valor absoluto no es transferible entre entornos (§3.3). |
+| Cuantiles de `average_uncertainty` | CartPole `Q25=1.44e-4`, `Q50=3.76e-3`, `Q75=4.79e-2`, `Q90=9.38e-2`; MsPacman `Q25=3.47e-3`, `Q50=3.66e-3`, `Q75=3.98e-3`, `Q90=4.79e-3` | `UE` es RND (`MSE(pred, target)`): **alta = novedosa, baja = familiar**; `select_teacher` elige la mínima. El Novice usa `U_C2ME` **independiente** de `UE` y umbral relativo por cohorte (§3.3, reconciliación Fase 0). |
 
 ---
 
@@ -36,8 +36,8 @@ Los meta-roles **no son identidades fijas**; se atribuyen por evento `(agente i,
 
 | Meta-rol | Definición operativa | Origen de la señal | No implica |
 |---|---|---|---|
-| `Expert` | Agente operativo cuyo episodio supera `θ_R(env, e)` | `r_{i,e}` y `R̄_i(e; w_R)` | No implica ser el `teacher` de EF-OnTL |
-| `Novice` | Agente operativo cuya incertidumbre supera `θ_U(env, e)` o `θ_u` | `transfer_buffer_i.get_avg_uncertainty()` / `UE.get_uncertainty` | No implica recibir transferencia ni cambiar SS |
+| `Expert` | Agente operativo que **publica todas** sus experiencias al finalizar cada episodio, independientemente de recompensa o éxito | Trayectoria completa `(s,a,r,s',done,u)` + `r_{i,e}` (solo para consolidación) | No implica ser el `teacher` de EF-OnTL ni superar `θ_R` |
+| `Novice` | Agente operativo cuya novedad contextual supera `θ_U(env, e)` | `U_C2ME` del Mentor (`1 - f_MoF` + novedad del encoder), **independiente de `UE` de EF-OnTL** | No implica recibir transferencia ni cambiar SS |
 | `Mentor` | Entidad única que gestiona memorias, codificación, consolidación y recuperación | Estado propio del Mentor | No interactúa con el entorno |
 
 Un mismo agente puede ser `Expert` en `e=620` y `Novice` en `e=800`; la atribución se registra en telemetría C2ME aislada, nunca en los CSV originales del observer.
@@ -105,15 +105,15 @@ Fuente: `design/c2me/diagramas/flujo_expert.mmd`.
 
 ```mermaid
 flowchart TD
-  S1["1. Fin de episodio e (agente i)"] --> S2["2. Evaluación de calidad R_bar_i(e; w_R) vs theta_R"]
-  S2 --> G{"R_bar >= theta_R?"}
-  G -->|No| S3["Registrar traza C2ME sin codificar"]
-  G -->|Sí| S4["3. Activación meta-rol Expert"] --> S5["4. Envío de Experience al Mentor"]
+  S1["1. Fin de episodio e (agente i)"] --> S4["3. Activación meta-rol Expert (siempre)"]
+  S4 --> S2["2. Evaluación de calidad R_bar_i(e; w_R) vs theta_R (solo para consolidación)"]
+  S2 --> S5["4. Publicación asíncrona de ExperienceEnvelope al Mentor (todas)"]
   S5 --> S6["5. Codificación estructural z = Encoder.encode_struct(context)"]
   S6 --> S7["6. Actualización de Memory of Familiarity (n, t_last, f, identidad)"]
-  S7 --> S8{"7. Consolidación: f, n, q, novedad"}
-  S8 -->|No| S9["Solo MoF + traza episódica pendiente"] --> S12["Persistencia versionada"]
-  S8 -->|Sí| S10["8a. Episodic Memory"] --> S11["8b. Abstract Knowledge"] --> S12
+  S7 --> S9["8a. Almacenamiento episódico (éxito y fracaso)"]
+  S9 --> S8{"7. Consolidación: f, n, q >= theta_R, novedad"}
+  S8 -->|No| S12["Persistencia versionada (sin Abstract)"]
+  S8 -->|Sí| S11["8b. Abstract Knowledge"] --> S12
 ```
 
 ### 3.2 Flujo Novice (8 pasos)
@@ -122,7 +122,7 @@ Fuente: `design/c2me/diagramas/flujo_novice.mmd`.
 
 ```mermaid
 flowchart TD
-  N1["1. Detección de incertidumbre U_bar_i >= theta_U o u(s,a) >= theta_u"]
+  N1["1. Detección de novedad contextual U_C2ME_i >= theta_U (independiente de UE de EF-OnTL)"]
   N1 --> N2["2. Activación meta-rol Novice"] --> N3["3. Consulta al Mentor"]
   N3 --> N4["4. Codificación estructural z_q"]
   N4 --> N5["5. Consulta de Memory of Familiarity"]
@@ -134,29 +134,29 @@ flowchart TD
 
 ### 3.3 Definición formal de umbrales (configurables)
 
-Notación: `N=5`, `e ∈ {1,…,1800}`, `r_{i,e}` recompensa del episodio, `Ū_i(e) = transfer_buffer_i.get_avg_uncertainty()`, `u_{i,e,t} = UE.get_uncertainty(s_t,a_t,r_t,s_{t+1})`.
+Notación: `N=5`, `e ∈ {1,…,1800}`, `r_{i,e}` recompensa del episodio. `UE` de EF-OnTL (`SARSrnd.py:38-133`) es RND: `u = MSE(pred_net(x), rnd_net(x))` con `x = concat(s,a,r,s')`; **alta = novedosa, baja = familiar**, y `select_teacher(avg_uncertainty)` elige la **menor**. Por requisito de independencia, el Novice **no** usa `UE`: define `U_C2ME(i,e) = γ (1 - f_MoF) + (1 - γ)(1 - max_sim_contexto)` con `γ = 0.5` configurable, calculado por el Mentor.
 
 **Ventana de calidad**: `R̄_i(e; w_R) = (1 / |W_e|) Σ_{k∈W_e} r_{i,k}`, `W_e = {max(1,e-w_R+1),…,e}`, `w_R = 20` (configurable).
 
-**Umbral de recompensa (Expert)**:
+**Umbral de recompensa (solo consolidación; NO filtra publicación)**:
 
 ```
 θ_R(env, e) = max( r_floor(env), Q_{p_R}( { R̄_j(e; w_R) : j = 0..N-1 } ) )
 ```
 
 - `p_R = 0.75` (configurable), `r_floor(CartPole-v1) = 200` (50% de `max_episode_steps=400`), `r_floor(ALE/MsPacman-v5) = 0`.
-- Justificación: en el baseline, `Q75/Q90` de recompensa son `176/496` (CartPole) y `470/730` (MsPacman). El piso evita que CartPole acepte episodios de calentamiento como Expert antes de aprender; en MsPacman el percentil gobierna porque no hay techo.
-- Activación `Expert(i,e) = 1[ R̄_i(e; w_R) ≥ θ_R(env,e) ]` (opción configurable `gate_episode_reward`: exigir además `r_{i,e} ≥ θ_R`).
+- Justificación: en el baseline, `Q75/Q90` de recompensa son `176/496` (CartPole) y `470/730` (MsPacman). El piso impide consolidar episodios de calentamiento antes de aprender; en MsPacman gobierna el percentil.
+- **Toda** experiencia se publica y almacena episódicamente; `θ_R` solo decide si contribuye a `Abstract Knowledge` (opción configurable `gate_episode_reward`).
 
-**Umbral de incertidumbre (Novice)**:
+**Umbral de novedad contextual (Novice, independiente de `UE` de EF-OnTL)**:
 
 ```
-θ_U(env, e) = Q_{p_U}( { Ū_j(e) : j = 0..N-1 } )
-θ_u(env, e) = Q_{p_u}( { u_{j,e,t} en la última ventana de transiciones } )
+θ_U(env, e) = Q_{p_U}( { U_C2ME(j, e) : j = 0..N-1 } )
 ```
 
-- `p_U = 0.75`, `p_u = 0.75`, activable por evento (`Novice(i,e) = 1[Ū_i(e) ≥ θ_U]`) o por decisión (`1[u(s,a) ≥ θ_u]`); modo configurable `novice_trigger ∈ {episode, decision, both}`.
-- Justificación: `Ū` tiene escalas incomparables (`Q75=4.79e-2` en CartPole vs `3.98e-3` en MsPacman). El percentil por cohorte es escalable, no introduce constantes ajenas al algoritmo y responde a la deriva del entrenamiento.
+- `p_U = 0.75` (configurable); activación `Novice(i,e) = 1[U_C2ME(i,e) ≥ θ_U(env,e)]` (dirección: cuartil superior de novedad).
+- Justificación: los cuantiles de `Ū` de EF-OnTL son incomparables entre entornos (`Q75=4.79e-2` vs `3.98e-3`) y pertenecen al estimador de SS; `U_C2ME` es escala `[0,1]` propia del Mentor y su umbral relativo por cohorte es estable y sin acoplamiento.
+- Población y leakage: cuartiles calculados con histórico `≤ e`, mismo `env_id` y 5 agentes; si `n < 5` umbral desactivado; sin usar métricas eval-only (`source_recent_reward`, `source_rank`).
 
 **Umbrales de memoria y consolidación** (configurables): `α = 0.1`, `θ_F = 0.5` (equivale a `n ≈ 7` exposiciones con `f = 1 - exp(-α n)`), `n_min = 3`, `θ_nov = 0.90` (similitud máxima a prototipo), `λ = 1/500` por episodio, `η_cons = 0.10`, `θ_sim = 0.70`, `k = 10`.
 
@@ -386,6 +386,7 @@ configs/c2me/
 src/c2me/
   __init__.py
   roles.py                    # MetaRole, RoleAttribution
+  comms.py                    # cola asincrona, IDs, ACK, reintentos, deduplicacion
   data_model.py               # Experience, StructuralCode, FamiliarityRecord,
                               # EpisodicRecord, AbstractPrototype, Candidate,
                               # KnowledgeEnvelope, C2METrace
@@ -415,40 +416,41 @@ analysis/c2me/                # CSV, figuras e informes separados del baseline
 
 ## 11. Protocolo experimental
 
-### 11.1 Brazos y controles
+### 11.1 Matriz experimental definitiva (E0–E5; reconciliación Fase 0)
 
-| Brazo | Nombre | Descripción | Estado |
+| ID | Configuración | Factor aislado | Estado |
 |---|---|---|---|
-| 1 | `efontl` | Baseline original inmutable | **10 runs ya disponibles**; no reentrenar |
-| 2 | `efontl_c2me_snn` | EF-OnTL + C2ME con SNN | Pendiente (solo tras aprobación de implementación) |
-| 3 | `efontl_c2me_hrr` | EF-OnTL + C2ME con HRR | Pendiente |
-| 4 | `efontl_c2me_mlp` | EF-OnTL + C2ME con MLP | Pendiente |
-| C1 | `efontl_c2me_shadow` | C2ME activo pero **sin materialización** en buffers | Control de observación/recuperación |
-| C2 | `efontl_volume_control` | Misma cuota `ρ·B` de experiencias extra, muestreadas uniformemente de buffers reales, sin encoder ni relevancia | Control de **volumen** frente a **curaduría** |
+| **E0** | EF-OnTL original | Referencia inmutable | **10 runs disponibles**; no reentrenar |
+| **E1** | EF-OnTL + C2ME-HRR | Encoder HRR | Pendiente |
+| **E2** | EF-OnTL + C2ME-SNN | Encoder SNN | Pendiente |
+| **E3** | EF-OnTL + C2ME-MLP | Encoder MLP | Pendiente |
+| **E4** | EF-OnTL + C2ME sin memoria persistente | Persistencia entre episodios | Pendiente (ver abajo) |
+| **E5** | EF-OnTL + C2ME con recuperación aleatoria | Relevancia contextual del ranking | Pendiente |
 
-El método de transferencia (`EF-OnTL`) es idéntico en los 6 brazos; por tanto el efecto del método está controlado por diseño. C1 y C2 separan «C2ME como gestión del conocimiento» de «más experiencias disponibles». No se incluye un brazo sin transferencia porque eso exigiría modificar TF (fuera de alcance); la limitación causal se hereda del baseline (§13).
+- `volume_control` del diseño anterior **queda subsumido en E5**: mismo pool elegible, mismo `k`, mismo presupuesto y misma interfaz; solo cambia la regla de recuperación (uniforme aleatoria reproducible frente a ranking contextual).
+- `shadow` **no se conserva como brazo**: pasa a modo de verificación de integración/telemetría en Fases 3 y 5. No se añaden brazos nuevos.
+- **E4 (definición operacional)**: al inicio de cada episodio se vacían `MoF`, `EpisodicMemory` y `AbstractKnowledge`; el Mentor procesa las publicaciones y consultas del episodio actual, conservando `transfer_buffers` originales y la transferencia EF-OnTL; el adaptador iguala el presupuesto `k` desde el conjunto elegible del episodio y registra `eligible_pool_size`. Usa HRR para no introducir un segundo factor frente a E1.
+- El método EF-OnTL es idéntico en los 6 brazos; no se incluye brazo sin transferencia porque exigiría modificar TF (§13).
 
-### 11.2 Hipótesis (pre-registrables)
+### 11.2 Preguntas de investigación e hipótesis
 
-- **H1 (principal, MsPacman)**: en `ALE/MsPacman-v5`, `efontl_c2me_*` mejora la recompensa media de los últimos 200 episodios frente a `efontl` y frente a `efontl_volume_control`, porque la curaduría estructural expone experiencias relevantes que SS/TCS no descubren por sí solos bajo `ρ ≈ +0.47`.
-- **H2 (compatibilidad, CartPole)**: en `CartPole-v1`, ningún brazo C2ME degrada el último-200 respecto a `efontl` más allá de un margen de equivalencia `Δ ≥ -15` recompensa; dado el techo 500 y `ρ = -0.90`, no se espera ganancia sustancial.
-- **H3 (mecanismo de recuperación)**: los encoders C2ME alcanzan `nDCG@10` y `Recall@10` superiores al ranking aleatorio y al control de frecuencia/familiaridad simple, con `MRR` estable tras la fase de calentamiento.
-- **H4 (consolidación)**: la tasa de consolidación y la pureza de prototipos aumentan con episodios y se correlacionan con la mejora de `H1` a nivel de semilla.
-- **H5 (efecto de volumen)**: `efontl_c2me_*` supera a `efontl_volume_control` con igual número de experiencias inyectadas; si no, la ganancia se atribuye a disponibilidad y no a relevancia estructural.
+- **RQ1 / H1 (efectividad, MsPacman)**: E1–E3 mejoran `last200_reward`, `AUC` y `cumulative_reward` frente a E0 bajo `ρ ≈ +0.47`; en CartPole se exige no degradación `Δ ≥ -15` (techo 500, `ρ = -0.90`).
+- **RQ2 / H2 (eficiencia)**: E1–E3 reducen `episodes_to_threshold` e `interactions_to_threshold` frente a E0, con umbrales pre-registrados: CartPole `R*=475` (secundario `300`), MsPacman `R*=450` (secundario `400`), sobre media móvil de 20 episodios, censura en 1800.
+- **RQ3 / H3 (codificación)**: HRR, SNN y MLP difieren en `last200_reward`, `AUC`, `episodes_to_threshold`, `encode_ms`, `retrieve_ms` y coste, con idénticos contextos, experiencias, presupuesto e interfaz.
+- **E4/E5**: E4 aísla el valor de la persistencia/consolidación; E5 aísla el valor del ranking contextual frente a recuperación aleatoria con igual presupuesto.
 
 ### 11.3 Variables
 
-- **Independientes**: `arm ∈ {efontl, snn, hrr, mlp, shadow, volume}`, `environment ∈ {CartPole-v1, ALE/MsPacman-v5}`, `encoder_id` (SNN/HRR/MLP), `ρ` (cuota), `θ_R`, `θ_U`, `familiarity_mode`.
-- **Dependientes**: recompensa (aprendizaje), métricas de recuperación, métricas de consolidación, métricas de transferencia, coste computacional.
-- **Controladas**: semillas `{7,21,42,84,123}`, 1800 episodios, 5 agentes, `transfer_frequency=200`, `ep_start_sharing=600`, `evaluation_range=5`, `batch_transfer_size=5000`, `source_selection_mode=avg_uncertainty`, dispositivo `CPU`, configs originales congeladas.
+- **Independientes**: `experiment_id ∈ {E0..E5}`, `encoder_id ∈ {hrr, snn, mlp}`, `persistence ∈ {on, off}`, `retrieval ∈ {contextual, random}`, `environment`, `θ_R`, `θ_U`, `ρ`.
+- **Dependientes**: RQ1 `last200_reward`, `AUC`, `cumulative_reward`; RQ2 `episodes_to_threshold`, `interactions_to_threshold`, `AUC`; RQ3 métricas RQ1/RQ2 + `encode_ms`, `retrieve_ms`, `encoder_params`, `memory_mb`; más métricas de recuperación, consolidación y transferencia (§12).
+- **Controladas**: semillas `{7,21,42,84,123}`, 1800 episodios, 5 agentes, `TF=200`, `ep_start_sharing=600`, `B=5000`, `evaluation_range=5`, `source_selection_mode=avg_uncertainty`, CPU, configs originales congeladas, presupuesto de almacenamiento constante.
 
 ### 11.4 Semillas, comparación y presupuesto
 
-- **Diseño pareado por `(environment, seed)`**: mismas 5 semillas del baseline en todos los brazos nuevos; 5 semillas/entorno/brazo.
-- **Confirmatorio**: 3 brazos encoder × 5 semillas × 2 entornos = **30 ejecuciones nuevas**. Con los tiempos medios del baseline (`1089.55 s` CartPole, `5537.92 s` MsPacman) ⇒ **≈ 27.6 h CPU** más el overhead del encoder (a medir en piloto).
-- **Con controles C1 y C2**: 5 brazos nuevos × 5 semillas × 2 entornos = **50 ejecuciones nuevas** ⇒ **≈ 46.0 h CPU** + overhead.
-- **Piloto obligatorio antes del confirmatorio**: 100–300 episodios, semillas `{7,42}`, 2 entornos, 3 encoders + C1/C2 (≈ 30 min CPU) para verificar equivalencia baseline con `c2me.enabled=false`, latencia, estabilidad de umbrales y calibración de `ρ`.
-- **Análisis estadístico**: diferencias pareadas por `(env, seed)`; bootstrap pareado `B=10000` con `np.random.default_rng(20261226)`; IC 95% y `Hedges g_z` como en `analysis/baseline_efontl/scripts/analyze_baseline.py`; ajuste de Holm sobre los 3 encoders por entorno; **sin agrupación CartPole+MsPacman**; sin afirmaciones causales. Endpoint primario: `last200_reward` en MsPacman; endpoint secundario de mecanismo: `nDCG@10`.
+- **Diseño pareado por `(environment, seed)`**: mismas 5 semillas del baseline en E1–E5; E0 se reutiliza sin reentrenar.
+- **Ejecuciones nuevas**: 5 brazos (E1–E5) × 5 semillas × 2 entornos = **50 ejecuciones**; con tiempos medios del baseline (`1089.55 s` CartPole, `5537.92 s` MsPacman) ⇒ **≈ 46.0 h CPU** + overhead de codificación (a medir en piloto). Comparación confirmatoria E0–E3 = 30 ejecuciones nuevas (≈ 27.6 h + overhead).
+- **Piloto obligatorio (Fase 5)**: 100–300 episodios, semillas `{7,42}`, 2 entornos, E1–E5, para verificar regresión E0 con `c2me.enabled=false`, latencia, estabilidad de umbrales, aislamiento de E4/E5 y calibración del presupuesto de almacenamiento.
+- **Análisis estadístico**: diferencias pareadas por `(env, seed)`; bootstrap pareado `B=10000` (`np.random.default_rng(20261226)`); IC 95% y `Hedges g_z`; Holm sobre comparaciones múltiples por entorno; **CartPole y MsPacman separados**; episodios **no** tratados como observaciones independientes; sin afirmaciones causales. Endpoint primario: `last200_reward` en MsPacman.
 
 ### 11.5 Ablaciones
 
@@ -496,14 +498,16 @@ Hipótesis H1–H5 se evalúan sobre estas métricas según §11.2 y §11.4.
 | ID | Decisión | Recomendación |
 |---|---|---|
 | **D1** | Mentor Agent como entidad independiente sin entorno/política; meta-roles atribuidos por evento | Aprobar |
-| **D2** | Mecanismo de acoplamiento: **Variante A** (curaduría de `transfer_buffers` antes de TF/SS/TCS con `UE` nativa y cuota `ρ=0.25`) vs **Variante B** (solo `shadow`, sin efecto en aprendizaje) | Aprobar A con C1 `shadow` como control |
-| **D3** | Umbrales adaptativos por cohorte: `p_R=0.75`, `p_U=0.75`, `w_R=20`, `θ_F=0.5`, `n_min=3`, `θ_nov=0.90`, `ρ=0.25`, calibrables en piloto mediante `configs/c2me/*.json` | Aprobar |
+| **D2** | Mecanismo de acoplamiento: **Variante A** (curaduría de `transfer_buffers` antes de TF/SS/TCS con `UE` nativa y cuota `ρ=0.25`); `shadow` queda como modo de test (no brazo) | Aprobar A |
+| **D3** | Umbrales adaptativos por cohorte: `θ_R` solo para consolidación (publicación universal), `θ_U=Q₀.₇₅` sobre `U_C2ME` independiente de `UE`, `w_R=20`, `θ_F=0.5`, `n_min=3`, `θ_nov=0.90`, `ρ=0.25` | Aprobar |
 | **D4** | Aislamiento vía `experiments/c2me_runner.py` que reutiliza primitivas originales, **sin tocar** `run_cartpole.py`/`run_pacman.py` | Aprobar |
 | **D5** | En implementación, redefinir `src/c2me/protocol.py` y `coordinator.py` (eliminar `exchange` duplicado y quitarles la entrega `learn_from_samples`) | Aprobar |
 | **D6** | Tres encoders con interfaz común y estrategias de aprendizaje divergentes (SNN-STDP, HRR-VSA sin gradiente, MLP contrastivo) | Aprobar, con registro de coste/parámetros |
-| **D7** | 4 brazos + 2 controles, 5 semillas/entorno, piloto → 30–50 ejecuciones nuevas, ≈27.6–46.0 h CPU + overhead | Aprobar secuenciación piloto → confirmatorio |
+| **D7** | Matriz definitiva E0–E5 (§11.1), 5 semillas pareadas/entorno, piloto → 50 ejecuciones nuevas (30 para E0–E3), ≈46.0 h CPU + overhead | Aprobar secuenciación piloto → confirmatorio |
 | **D8** | Política de consolidación y prior por defecto `novelty_boost`, con persistencia versionada y TTL | Aprobar |
 | **D9** | Telemetría C2ME en directorio y esquema separados; auditoría/procedencia nueva por brazo sin modificar `experiments/results/efontl/` ni `analysis/baseline_efontl/` | Aprobar |
 | **D10** | Endpoint primario `last200_reward` en MsPacman + `nDCG@10`, margen de no degradación `-15` en CartPole y análisis pareado bootstrap/Holm | Aprobar |
 
-**Estado actual**: diseño entregado. Se detiene aquí y espera aprobación explícita para iniciar la implementación (D1–D10).
+**Reconciliación Fase 0**: ver `design/c2me/F0_auditoria_y_reconciliacion.md` (auditoría del código real, dirección de `UE`, publicación asíncrona universal, definición de E4/E5 y decisiones `F0-D1..F0-D5`).
+
+**Estado actual**: diseño reconciliado con la matriz E0–E5 y RQ1–RQ3. Se detiene aquí y espera aprobación explícita para iniciar la Fase 1.
